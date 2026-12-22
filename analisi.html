@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volley Tracker</title>
+<style>
+  :root { --bg: #0a0e17; --card: #131a28; --panel: rgba(16,21,33,.92); --btn: #1b2334; --ink: #eef1f7; --muted: #98a2b5; --line: rgba(255,255,255,.1);
+    --near: #f0565b; --far: #2fb8a8; --accent: #ffc23d; --acc-ink: #1a1300; --hover: rgba(255,255,255,.05); --top: 14px; --tw: 56%; color-scheme: dark; }
+  .macapp { --top: 34px; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font: 13.5px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat .v { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  nav { flex: none; background: var(--bg); padding: 0 0 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--card); }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 11px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: var(--acc-ink); }
+  .seg button .n { font-size: 11px; opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  nav select { font: inherit; font-size: 13px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .rally { margin-bottom: 14px; }
+  .rally h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rally h2 .t { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .badge { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .rally-body { margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 550; font-size: 12px; color: var(--muted); padding: 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 3px 4px; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+  tbody tr:hover td { background: var(--hover); }
+  tr.off td { color: var(--muted); }
+  tr.now td { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+  tr.fixed select.lab { border-color: var(--accent); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  button.seek { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; padding: 1px 6px; cursor: pointer; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; }
+  button.seek:hover { border-color: var(--accent); color: var(--accent); }
+  button.addt, a.addt { border: 1px dashed var(--line); background: transparent; color: var(--muted); border-radius: 6px; padding: 0 6px; cursor: pointer; font: inherit; font-size: 12px; }
+  button.addt:hover, a.addt:hover { border-color: var(--accent); color: var(--accent); }
+  tr.flash td { background: color-mix(in srgb, var(--accent) 35%, transparent) !important; transition: background .3s; }
+  tr.added td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  td.tcell { white-space: nowrap; }
+  button.sync { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 6px; padding: 1px 4px; cursor: pointer; font-size: 13px; margin-right: 3px; opacity: .55; }
+  button.sync:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
+  button.sync.done { opacity: 1; color: var(--accent); }
+  tr:hover button.sync { opacity: 1; }
+  .xbtn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12.5px; }
+  .xbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .xbtn.on { background: var(--accent); border-color: var(--accent); color: var(--acc-ink); }
+  .xbtn.go { background: #ffc23d; border-color: #ffc23d; color: #1a1300; font-weight: 600; }
+  .xbtn:disabled { opacity: .5; cursor: default; }
+  .xpanel { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); font-size: 13px; }
+  .xpanel .xr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .xpanel .xr:last-child { margin-bottom: 0; }
+  .xpanel label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  .xpanel input, .xpanel select { font: inherit; font-size: 13px; padding: 4px 7px; border-radius: 7px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--ink); }
+  .xpanel input[type=number] { width: 84px; font-variant-numeric: tabular-nums; }
+  .xpanel input[type=text] { flex: 1; min-width: 160px; }
+  .xpanel .dur { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .xpanel .res { color: var(--muted); }
+  .xpanel .res a { color: var(--accent); }
+  .xpanel .err { color: #f87171; }
+  .vctl { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0 12px; }
+  .vctl button { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 6px; padding: 3px 8px; cursor: pointer; font: inherit; font-size: 13px; }
+  .vctl button:hover { border-color: var(--accent); }
+  .vctl button.on { background: var(--accent); border-color: var(--accent); color: var(--acc-ink); }
+  .vctl .sep { width: 10px; }
+  .vctl #vtime { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .discard summary { cursor: pointer; font-weight: 600; }
+  .discard table { margin-top: 8px; }
+  .discard td { padding: 3px 10px 3px 0; }
+  .busy { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .busy div { background: var(--card, #fff); padding: 16px 22px; border-radius: 10px; font-weight: 600; }
+  select, input.sm { font: inherit; font-size: 12px; padding: 1px 3px; border-radius: 5px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  select { max-width: 150px; }
+  input.sm { width: 46px; }
+  input.score { width: 62px; }
+  .side { width: 6px; border-radius: 3px; padding: 0; }
+  .outcome { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolbar button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .toolbar button.primary { background: var(--accent); border-color: var(--accent); color: var(--acc-ink); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); cursor: pointer; background: var(--card); color: var(--ink); }
+  .chip.on { border-color: var(--ink); font-weight: 600; }
+  .chip .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .kpis { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 4px; }
+  .kpis div b { font-size: 18px; font-variant-numeric: tabular-nums; display: block; }
+  .kpis div span { font-size: 12px; color: var(--muted); }
+  .help { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  svg text { fill: var(--muted); font-size: 9px; }
+  .card { border-radius: 14px; }
+  /* scena e pannelli */
+  #app { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) 216px; }
+  #stage { position: relative; overflow: hidden; background: #070a11; min-width: 0; }
+  #stage video, #court { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage video { object-fit: contain; cursor: pointer; } #court { cursor: grab; touch-action: none; } #court:active { cursor: grabbing; }
+  .fl { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.45); z-index: 4; }
+  .bar { display: flex; gap: 3px; padding: 5px; align-items: center; }
+  .bar button, .bar a, #vctl button, .ab, .sg button, #itabs button, .r { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 10px; padding: 7px 11px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .bar button:hover, .bar a:hover, #vctl button:hover, .ab:hover, .sg button:hover, #itabs button:hover, .r:hover, .hb:hover { background: rgba(255,255,255,.08); }
+  button:disabled { opacity: .35; cursor: default; } button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bar .on, .ab.on, .sg button.on, #itabs .on, .r.on, #vctl button.on { background: rgba(255,194,61,.15); border-color: rgba(255,194,61,.6); color: var(--accent); }
+  #nav { left: 16px; top: var(--top); } #nav .home { display: flex; align-items: center; padding: 5px 9px; } #nav .home svg { width: 24px; height: 24px; }
+  .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; flex: none; }
+  #right { right: 16px; top: var(--top); } #nfix { color: var(--muted); font-size: 12.5px; padding: 0 8px; } #nfix.bad { color: #ff8d8d; font-weight: 600; }
+  #list, #insp, #table { top: calc(var(--top) + 60px); }
+  #list { left: 16px; bottom: 16px; width: 218px; display: flex; flex-direction: column; overflow: hidden; }
+  #list header { padding: 12px 14px 8px; } #list header div { display: flex; justify-content: space-between; align-items: baseline; } #list h2, #ib h2 { font-size: 15px; margin: 0; }
+  #mname { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block !important; }
+  #rl { overflow: auto; padding: 0 8px 8px; flex: 1; scrollbar-width: thin; position: relative; }
+  .r { display: grid; grid-template-columns: minmax(26px, auto) 1fr auto; gap: 6px; width: 100%; text-align: left; align-items: center; padding: 7px 8px; } .r small { color: var(--muted); font-variant-numeric: tabular-nums; } .r.on small { color: inherit; }
+  .dots { display: flex; gap: 2px; overflow: hidden; } .dots i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  #insp { right: 16px; width: 308px; max-height: calc(100% - var(--top) - 76px); display: flex; flex-direction: column; overflow: hidden; }
+  #itabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); flex: none; }
+  #ib { overflow: auto; padding: 12px 16px 14px; display: grid; grid-auto-rows: max-content; gap: 9px; scrollbar-width: thin; }
+  .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 1px 0; } .kv > span:first-child { color: var(--muted); } .kv b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .lb { color: var(--muted); font-size: 12.5px; } .sg { display: grid; gap: 5px; } .lb + .sg, .lb + .pl1 { margin-top: 4px; }
+  .sg button, .ab { background: var(--btn); padding: 7px 3px; } .ab { width: 100%; padding: 8px 10px; overflow: hidden; text-overflow: ellipsis; } .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #ib .fs { font: inherit; width: 100%; max-width: none; padding: 7px 9px; border-radius: 10px; background: var(--btn); min-width: 0; } .pl1 { display: flex; gap: 8px; align-items: center; } .pl1 img { height: 40px; border-radius: 7px; }
+  .sg .fs { grid-column: span 2; }
+  #ib input.score { width: 74px; padding: 5px 8px; border-radius: 8px; font-size: 13px; text-align: right; } #ib .xpanel input[type=text] { min-width: 0; width: 100%; }
+  #ib .xbtn { border-radius: 10px; }
+  .hbs { display: grid; gap: 1px; margin: 0 -8px; } .hb { font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer; padding: 5px 8px; display: grid; grid-template-columns: 70px 1fr 28px 28px; gap: 8px; align-items: center; text-align: left; } .hb .b { display: flex; height: 8px; gap: 2px; } .hb .b i { border-radius: 3px; } .hb span:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+  #views { left: 50%; transform: translateX(-50%); bottom: 16px; }
+  /* viste a tabella: video a sinistra, elenco a destra */
+  #table { right: 16px; bottom: 16px; width: calc(var(--tw) - 16px); display: none; flex-direction: column; padding: 12px 6px 6px 14px; }
+  #split { position: absolute; left: -10px; top: 0; bottom: 0; width: 12px; cursor: col-resize; touch-action: none; } #split::after { content: ""; position: absolute; left: 4px; top: 42%; height: 16%; width: 3px; border-radius: 3px; background: rgba(255,255,255,.25); } #split:hover::after { background: var(--accent); }
+  #content { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+  .wide #table { display: flex; } .wide #list, .wide #insp, .nopan #list, .nopan #insp, .wide #pan { display: none; }
+  .wide #stage video, .wide #court { left: 16px; right: auto; width: calc(100% - var(--tw) - 34px); top: calc(var(--top) + 60px); height: calc(100% - var(--top) - 136px); border-radius: 12px; }
+  .wide #stage video { object-position: top; } .wide #views { left: 16px; transform: none; }
+  nav#flt { background: none; } nav#flt select { border-radius: 9px; padding: 6px 8px; max-width: 190px; } #tabs:empty { display: none; }
+  .mapbox { display: none; width: min-content; position: absolute; top: calc(var(--top) + 70px); left: 26px; z-index: 3; background: rgba(10,14,23,.85); border: 1px solid var(--line); border-radius: 10px; padding: 5px 6px; }
+  .wide .mapbox:not(.off) { display: block; } .mapbox.right { left: auto; right: calc(var(--tw) + 28px); }
+  .mapbox .mhead { display: flex; gap: 4px; justify-content: space-between; font-size: 10.5px; margin-bottom: 2px; } .mapbox .mhead b { font-weight: 600; line-height: 1.25; } .mapbox .mbtns { display: flex; flex: none; } .mapbox .mbtns button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 3px; } .mapbox .mbtns button:hover { color: var(--ink); } .mapbox .clr { font-size: 11.5px; color: var(--accent); cursor: pointer; } #mapLegend { display: none; } body:not(.wide) #vmap { display: none; }
+  .vt { display: flex; flex-direction: column; }
+  /* linea del tempo */
+  #tl { border-top: 1px solid var(--line); background: #0e131e; display: grid; grid-template-rows: 56px minmax(0, 1fr); min-width: 0; }
+  #vctl { display: flex; align-items: center; gap: 5px; padding: 0 16px; margin: 0; flex-wrap: nowrap; } #vctl button { background: var(--btn); font-size: 13.5px; flex: none; } #vctl .i { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; } #vctl svg { width: 17px; height: 17px; }
+  #vctl #vplay { width: 56px; background: var(--ink); color: #0b0f18; } #clock { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0 8px; white-space: nowrap; } #vctl #vtime { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sp { flex: 1; }
+  #track { display: grid; grid-template-columns: 112px minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line); }
+  #names { border-right: 1px solid var(--line); padding-top: 26px; } #names div { height: 42px; display: flex; align-items: center; gap: 8px; padding-left: 16px; } #names i { width: 9px; height: 9px; border-radius: 50%; }
+  #sc { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; } #in { position: relative; height: 100%; min-width: 100%; touch-action: none; }
+  .tk { position: absolute; top: 0; height: 100%; border-left: 1px solid rgba(255,255,255,.07); padding: 4px 0 0 5px; font-size: 11px; color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+  .lane { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255,255,255,.07); pointer-events: none; }
+  .cl { position: absolute; height: 32px; padding: 0 7px; border-radius: 8px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px -apple-system, system-ui, sans-serif; color: var(--ink); border: 1.5px solid transparent; cursor: pointer; }
+  .cl.dq::after { content: "?"; position: absolute; right: 3px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); color: var(--acc-ink); font-size: 10.5px; line-height: 14px; text-align: center; }
+  .cl.dq { padding-right: 20px; }
+  .doubt { border: 1px solid rgba(255,194,61,.45); background: rgba(255,194,61,.08); border-radius: 10px; padding: 8px 10px; display: grid; gap: 4px; font-size: 12.5px; }
+  .doubt > b { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .dlist { display: grid; gap: 8px; } .drow { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; align-items: start; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+  .drow:hover { border-color: rgba(255,194,61,.6); } .drow b { font-size: 14px; } .drow ul { margin: 0; padding-left: 16px; color: var(--muted); } .drow li span { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .lvl { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; } .lvl.hi { background: rgba(255,194,61,.2); color: var(--accent); } .lvl.mid { background: rgba(255,255,255,.08); color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 236px; transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--acc-ink); font-weight: 600; padding: 10px 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5); max-width: 80vw; }
+  .r small.q { color: var(--accent); }
+  .cl.V { background: #5c2a35; } .cl.L { background: #1b5150; } .cl.O { background: #1b2232; color: var(--muted); font-weight: 500; height: 28px; font-size: 12px; } .cl:hover { filter: brightness(1.2); } .cl.on { border-color: var(--accent); background: #5d4a1c; color: var(--ink); }
+  #ph { position: absolute; top: 0; left: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; z-index: 3; } #ph::before { content: ""; position: absolute; left: -6px; top: 0; width: 14px; height: 16px; border-radius: 4px 4px 8px 8px; background: var(--accent); }
+  @media (max-width: 1240px) { #vtime { display: none; } }
+  @media (max-width: 1080px) { #list { width: 150px; } .dots { display: none; } #insp { width: 270px; } #nfix, #vctl [data-step], .ext { display: none !important; } .bar button, .bar a { padding: 6px 8px; } }
+  select { -webkit-appearance:none; appearance:none; padding-right:28px !important; text-overflow:ellipsis; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238b95a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 9px center !important; }
+  /* ---------- iPad: comandi grandi per le dita, impaginazione verticale e orizzontale */
+  html, body { overscroll-behavior: none; }
+  .tablet { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; font-size: 15px; --top: 8px; }
+  .tablet input { -webkit-user-select: text; user-select: text; }
+  .tablet select, .tablet input:not([type=checkbox]) { font-size: 16px !important; min-height: 40px; } .tablet input[type=checkbox] { width: 24px; height: 24px; vertical-align: middle; }
+  .tablet .bar button, .tablet .bar a, .tablet #itabs button, .tablet .sg button, .tablet .ab { min-height: 44px; } .tablet .bar { padding: 3px; }
+  .tablet #vctl .i, .tablet #vctl button { height: 44px; min-width: 44px; } .tablet .r { min-height: 44px; } .tablet button.seek, .tablet button.addt, .tablet a.addt, .tablet .xbtn { min-height: 38px; min-width: 38px; }
+  .tablet .hb { min-height: 40px; } .tablet .mapbox .mbtns button { min-width: 36px; min-height: 36px; } .tablet .drow { min-height: 60px; }
+  .tablet #app { grid-template-rows: minmax(0, 1fr) calc(232px + env(safe-area-inset-bottom)); padding-bottom: 0; }
+  .tablet #tl { grid-template-rows: 60px minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); } .tablet #names { padding-top: 26px; } .tablet .cl { height: 36px; } .tablet .cl.O { height: 32px; } .tablet #track { grid-template-columns: 96px minmax(0, 1fr); } .tablet #names div { padding-left: 10px; gap: 6px; font-size: 13px; }
+  .tablet #vtouch { background: var(--accent) !important; color: var(--acc-ink); font-weight: 700; } .tablet #vtime, .tablet #nfix { display: none !important; }
+  .tablet .tsave { background: var(--btn); } .tablet.unsent .tsave { background: var(--accent); color: var(--acc-ink); font-weight: 700; }
+  .tablet .ab.main { background: var(--accent); color: var(--acc-ink); font-weight: 700; } .tcard { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 7px; }
+  .tablet #list, .tablet #insp, .tablet #table { top: calc(var(--top) + 58px); } .tablet #insp { max-height: calc(100% - var(--top) - 66px); } .tablet #split { display: none; } .tablet #vctl [data-step] { display: block !important; }
+  .tablet .ext { display: none !important; } .tablet .toast { bottom: calc(250px + env(safe-area-inset-bottom)); width: max-content; }
+  #vgate { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, 86%); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 10px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow-wrap: anywhere; } #vgate > b { font-size: 18px; }
+  #align { z-index: 7; right: 16px; top: calc(var(--top) + 58px); width: 308px; max-height: calc(100% - var(--top) - 66px); overflow: auto; background: var(--card); padding: 12px 14px; display: grid; gap: 8px; } #align .ah { display: flex; justify-content: space-between; align-items: center; } .ax { font: inherit; color: var(--muted); background: none; border: 0; min-height: 40px; padding: 0 6px; } #align .warn { color: var(--accent); font-size: 13.5px; } .aligning #insp, .aligning.wide #table { display: none !important; } .aj { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .aj .ab { padding: 8px 2px; font-size: 13.5px; }
+  @media (max-width: 1240px) { .tablet #views #loop, .tablet #views .sep { display: none; } .tablet #vctl { gap: 4px; padding: 0 8px; } .tablet #vctl button { padding: 0 9px; } .tablet #clock { font-size: 14px; margin: 0 4px; } .tablet #vctl #vmute { display: none; } }
+  @media (max-width: 1240px) and (orientation: landscape) { .tablet .bar button, .tablet .bar a { padding: 6px 7px; font-size: 14px; } .tablet #nav .home { padding: 5px; } .tablet #list { width: 156px; } .tablet #insp, .tablet #align { width: 282px; } .tablet #zo, .tablet #zi { display: none; } }
+  @media (orientation: portrait) {
+    /* video in alto a tutta larghezza, elenco e pannello sotto, linea del tempo in fondo */
+    .tablet { --vh: min(56.25vw, 44vh); }
+    .tablet #app { grid-template-rows: minmax(0, 1fr) calc(284px + env(safe-area-inset-bottom)); } .tablet #tl { grid-template-rows: 110px minmax(0, 1fr); } .tablet #vctl { flex-wrap: wrap; justify-content: center; align-content: center; } .tablet .sp { flex: 0 0 100%; height: 0; }
+    .tablet #nav { left: 8px; right: 8px; justify-content: space-between; } .tablet #vtabs { flex: 1; justify-content: space-around; } .tablet #right { right: 8px; left: 8px; top: calc(var(--top) + 56px); justify-content: flex-end; } .tablet #right .tsave { margin-right: auto; }
+    .tablet { --t0: calc(var(--top) + 114px); }
+    .tablet #stage video, .tablet #court, .tablet.wide #stage video, .tablet.wide #court { inset: auto; left: 0; top: var(--t0); width: 100%; height: var(--vh); border-radius: 0; }
+    .tablet #views, .tablet.wide #views { left: 50%; transform: translateX(-50%); bottom: auto; top: calc(var(--t0) + var(--vh) - 58px); opacity: .92; }
+    .tablet #list { top: calc(var(--t0) + var(--vh) + 8px); left: 8px; bottom: 8px; width: 200px; } .tablet .dots { display: flex; } .tablet #insp, .tablet #align { top: calc(var(--t0) + var(--vh) + 8px); left: 216px; right: 8px; width: auto; bottom: 8px; max-height: none; } .tablet #pan { display: none; }
+    .tablet.wide #table { top: calc(var(--t0) + var(--vh) + 8px); left: 8px; right: 8px; bottom: 8px; width: auto; } .tablet .mapbox { top: calc(var(--t0) + 8px); left: 8px; } .tablet .mapbox.right { right: 8px; left: auto; } .tablet .toast { bottom: calc(300px + env(safe-area-inset-bottom)); }
+    .tablet.wide #vgate { top: calc(var(--t0) + var(--vh) / 2); }
+    #vgate { top: calc(var(--t0) + var(--vh) / 2 + 40px); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <video id="v" playsinline preload="auto"></video>
+    <canvas id="court" hidden></canvas>
+    <div class="mapbox" id="mapBox"><div class="mhead"><b id="mapTitle"></b><span class="mbtns"><button id="mBig" title="Ingrandisci / rimpicciolisci il campo">⤢</button><button id="mCorner" title="Sposta il campo nell'altro angolo">⇆</button><button id="mHide" title="Nascondi il campo">×</button></span></div><div id="map"></div><div class="chips" id="mapLegend"></div></div>
+    <nav class="fl bar" id="nav" style="background:var(--panel)">
+      <a class="home" href="/" title="Tutti i video"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#ffc23d"/><path d="M16 3c4 4 5.5 9 4.5 14M29 16c-5 .5-10-1-14-5M7 26c1.5-5 5-8.5 10-9" stroke="#1a1300" stroke-width="1.6"/></svg></a>
+      <span id="vtabs" class="bar" style="padding:0"><button data-view="scambio">Scambio</button><button data-view="scambi">Elenco</button><button data-view="fond">Fondamentali</button><button data-view="giocatrici">Giocatrici</button><button data-view="dubbi" title="Gli scambi dove il programma è meno sicuro: controllali per primi">Da controllare <span class="n" id="ndq"></span></button></span>
+      <span class="sep ext"></span><a id="toSets" class="ext" hidden>Alzate</a><a id="to3d" class="ext" hidden>Studio 3D</a><a id="toDraw" class="ext" hidden>Disegna</a>
+    </nav>
+    <div class="fl bar" id="right"><span id="nfix"></span><button id="undo" title="Annulla l'ultima modifica (⌘Z)">Annulla</button><button id="redo" title="Ripeti (⇧⌘Z)">Ripeti</button><button id="pan" class="on" title="Mostra o nascondi i pannelli">Pannelli</button></div>
+    <section class="fl" id="list"><header><div><h2 id="rtitle">Scambi</h2><small id="cnt" class="muted"></small></div><span id="mname"></span></header><div id="rl"></div></section>
+    <section class="fl" id="insp"><div id="itabs"><button data-t="tocco">Tocco</button><button data-t="azione">Scambio</button><button data-t="partita">Partita</button></div><div id="ib"></div></section>
+    <section class="fl" id="table"><div id="split" title="Trascina per allargare il video o l'elenco (doppio clic: come all'inizio)"></div>
+      <nav id="flt"><div class="seg" id="tabs"></div><select id="team"><option value="">Entrambe le squadre</option><option value="V"></option><option value="L"></option></select><select id="playerF" style="display:none"></select></nav>
+      <div id="content"></div></section>
+    <div class="fl bar" id="views"><button data-v="video" class="on">Video</button><button data-v="pan">Campo</button><button data-v="top">Dall'alto</button><button data-v="side">Di lato</button><span class="sep"></span><button id="loop" title="Riparte da capo alla fine dello scambio">Ripeti</button><button id="vmap" title="Mostra di nuovo il campo sopra il video">Campetto</button></div>
+  </div>
+  <div id="tl">
+    <div id="vctl">
+      <button class="i" id="prevR" title="Scambio precedente (↑)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+      <button data-step="-2" title="Indietro 2 secondi (←)">−2 s</button>
+      <button class="i" data-frame="-1" title="Fotogramma precedente (tasto ,)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="i" id="vplay" title="Play / pausa (barra spaziatrice)"></button>
+      <button class="i" data-frame="1" title="Fotogramma successivo (tasto .)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button data-step="2" title="Avanti 2 secondi (→)">+2 s</button>
+      <button class="i" id="nextR" title="Scambio successivo (↓)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+      <span id="clock"></span>
+      <button data-rate="0.1">0,1×</button><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" class="on">1×</button>
+      <button class="i" id="vmute"></button>
+      <span class="sp"></span><span class="muted" id="vtime"></span>
+      <button id="vtouch" title="Aggiunge un tocco al fotogramma che si vede (tasto T)">+ Tocco qui</button>
+      <button class="i" id="zo" title="Rimpicciolisci la linea del tempo">−</button><button id="zf" title="Tutto lo scambio">Adatta</button><button class="i" id="zi" title="Ingrandisci la linea del tempo">+</button>
+    </div>
+    <div id="track"><div id="names"><div><i style="background:var(--near)"></i>Telecamera</div><div><i style="background:var(--far)"></i>Opposto</div><div class="muted"><i style="background:#4a5468"></i>Altro</div></div><div id="sc"><div id="in"></div></div></div>
+  </div>
+</div>
+<script type="text/plain" id="report">
+const DATA = window.VT_DATA;
+const RALLIES0 = DATA.rallies;   // scambi come li ha trovati il programma; DATA.rallies = con le unioni a mano
+const MATCH = (DATA.mode || "partita") === "partita";   // allenamento / gesto: niente punteggio, "sequenze"
+const SEQ = MATCH ? "Scambio" : "Sequenza", SEQS = MATCH ? "scambi" : "sequenze";
+const LABELS = ["battuta", "ricezione", "alzata", "attacco", "muro", "difesa", "palla free", "tocco", "(stesso volo)", "preparazione battuta", "palla a terra / rimbalzo", "fuori gioco", "errore: non è palla"];
+const FUND = [{"key": "battuta", "name": "Battute"}, {"key": "ricezione", "name": "Ricezioni"}, {"key": "alzata", "name": "Alzate"}, {"key": "attacco", "name": "Attacchi"}, {"key": "muro", "name": "Muri"}, {"key": "difesa", "name": "Difese"}, {"key": "palla free", "name": "Free ball"}];
+const VALS = [["", "–"], ["#", "#"], ["+", "+"], ["!", "!"], ["-", "-"], ["/", "/"], ["=", "="]];
+const KEY = "volley-corr:" + DATA.video;
+// Aperto dall'app (/matches/<id>/report.html) le correzioni stanno in un file della partita;
+// aperto da solo restano nel browser.
+const APP_ID = (location.pathname.match(/^\/matches\/([^/]+)\/report\.html$/) || [])[1];
+const API = APP_ID ? `/api/matches/${APP_ID}/corrections` : null;
+const TAB = window.VT_TABLET || null;           // sull'iPad (src/tablet): salvataggio sul dispositivo, video collegato a mano
+const KEEP = API || TAB;                       // c'è una partita in cui salvare
+let corr = API ? {} : TAB ? TAB.corr : JSON.parse(localStorage.getItem(KEY) || "{}");
+let synced = JSON.stringify(corr), rev = "", reportId = null, pushing = false;   // correzioni come le ha il file della partita
+const diffCorr = (a, b) => ({ set: Object.fromEntries(Object.entries(b).filter(([k, x]) => JSON.stringify(x) !== JSON.stringify(a[k]))), del: Object.keys(a).filter(k => !(k in b)) });
+async function push() {         // manda solo ciò che è cambiato: il resto può essere arrivato dall'iPad nel frattempo
+  const now = JSON.stringify(corr); pushing = true;
+  try {
+    const r = await fetch(API, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(diffCorr(JSON.parse(synced), JSON.parse(now))) });
+    if (!r.ok) throw new Error("correzioni non salvate");
+    synced = now; rev = (await r.json()).rev;
+  } finally { pushing = false; }
+}
+async function pull() {         // modifiche arrivate dall'iPad mentre il report è aperto
+  if (saveTimer || pushing || JSON.stringify(corr) !== synced) return;
+  const r = await fetch(API + "?rev=" + (rev || "-")); if (!r.ok) return;
+  const j = await r.json(); IPAD = j.ipad;
+  if (saveTimer || pushing || JSON.stringify(corr) !== synced) return;
+  if (reportId !== null && j.report && j.report !== reportId) { location.reload(); return; }
+  reportId = j.report;
+  if (!j.corr) return;
+  const first = !rev, d = diffCorr(corr, j.corr); rev = j.rev;
+  if (!Object.keys(d.set).length && !d.del.length) return;
+  corr = j.corr; synced = last = JSON.stringify(corr); UNDO = []; REDO = []; render();
+  if (!first) toast("Arrivate modifiche dall'iPad: il report è aggiornato");
+}
+let IPAD = null;
+function toast(t) { const e = el("div", { class: "toast" }, t); document.body.append(e); setTimeout(() => e.remove(), 4500); }
+let saveTimer = null, saveState = "";
+let UNDO = [], REDO = [], last = "{}";          // annulla / ripeti: fotografie delle correzioni
+function persist(fromHistory) {
+  const now = JSON.stringify(corr);
+  if (!fromHistory && now !== last) { UNDO.push(last); if (UNDO.length > 200) UNDO.shift(); REDO = []; }
+  last = now;
+  if (TAB) { const d = diffCorr(JSON.parse(synced), corr); synced = now; TAB.save(JSON.parse(now), [...Object.keys(d.set), ...d.del]); updFix(); return; }
+  if (!API) { localStorage.setItem(KEY, JSON.stringify(corr)); return; }
+  saveState = "salvataggio…"; updFix();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await push(); saveState = "salvate nella partita";
+    } catch (e) { saveState = "NON salvate (app chiusa?)"; }
+    updFix();
+    saveTimer = null;
+  }, 400);
+}
+// chiudendo la pagina subito dopo una modifica, la modifica parte lo stesso
+addEventListener("pagehide", () => { if (API && saveTimer) { clearTimeout(saveTimer); fetch(API, { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(diffCorr(JSON.parse(synced), corr)) }); } });
+function history_(from, to) {
+  if (!from.length) return;
+  to.push(JSON.stringify(corr)); corr = JSON.parse(from.pop()); persist(true); render();
+}
+let view = "scambio", teamF = "", catF = null;
+const COL = { V: "var(--near)", L: "var(--far)" };
+const PAL = ["#3e63dd", "#e5484d", "#f5a524", "#2a9d8f", "#8e4ec6", "#d6409f", "#0091ff", "#94a3b8"];
+const v = document.getElementById("v");
+const tsel = document.getElementById("team");
+tsel.options[1].textContent = "Solo " + DATA.sides.V; tsel.options[2].textContent = "Solo " + DATA.sides.L;
+tsel.onchange = () => { teamF = tsel.value; catF = null; render(); };
+document.getElementById("playerF").onchange = e => { playerF = e.target.value; catF = null; render(); };
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, ...kids) {
+  const e = attrs.svg ? document.createElementNS(SVGNS, tag) : document.createElement(tag);
+  for (const [k, val] of Object.entries(attrs)) if (k !== "svg" && val !== undefined) e.setAttribute(k, val);
+  for (const k of kids) e.append(k);
+  return e;
+}
+const key = (r, a) => (a.rn ?? r.n) + ":" + a.flight;   // a.rn: scambio d'origine (scambi uniti)
+// ---------- scambi uniti a mano: corr["rjoin:<n>"] = { rally: n } unisce lo scambio n a quello prima
+function buildRallies() {
+  const out = [];
+  for (const r0 of RALLIES0) {
+    const prev = out[out.length - 1];
+    if (prev && corr["rjoin:" + r0.n]) {
+      prev.members.push(r0.n);
+      prev.actions = prev.actions.concat(r0.actions.map(a => Object.assign({}, a, { rn: r0.n })));
+      prev.t_end = Math.max(prev.t_end, r0.t_end);
+      if (r0.outcome) prev.outcome = r0.outcome;
+    } else out.push(Object.assign({}, r0, { members: [r0.n], actions: r0.actions.map(a => Object.assign({}, a, { rn: r0.n })) }));
+  }
+  // i tocchi sincronizzati o aggiunti a mano fuori dall'intervallo stimato allargano lo scambio
+  for (const r of out) for (const a of actionsOf(r)) { r.t_start = Math.min(r.t_start, a.t); r.t_end = Math.max(r.t_end, a.t + 0.5); }
+  DATA.rallies = out;
+}
+// scambio a cui assegnare un momento del filmato: quello che lo contiene, altrimenti quello appena prima
+// (fine stimata troppo presto), altrimenti il primo
+function rallyFor(t) {
+  return rallyAt(t) || DATA.rallies.filter(r => r.t_start <= t).pop() || DATA.rallies[0];
+}
+function joinRally(r) {     // unisce lo scambio r a quello prima
+  corr["rjoin:" + r.n] = { rally: r.n, when: Date.now() / 1000 };
+  if (mapSel && mapSel.rn === r.n) mapSel = null;
+  save(); render();
+}
+function splitRally(r) {    // separa di nuovo tutti i pezzi uniti in r
+  for (const m of r.members.slice(1)) delete corr["rjoin:" + m];
+  save(); render();
+}
+const PL = DATA.players;  // giocatrici riconosciute (null se l'analisi non le ha)
+// ---------- tocchi da controllare: calcolati dal programma (learn.py); spariscono quando si corregge o conferma
+const DOUBTS = DATA.doubts || {};
+const fixed = c => !!c && (c.confirmed || c.removed || "label" in c || "side" in c || c.t_sync != null);
+const doubtsOf = (r, a) => (corr["ok:" + r.n] || corr["ok:" + (a.rn ?? r.n)] || fixed(corr[key(r, a)])) ? [] : (DOUBTS[key(r, a)] || []);
+function rallyDoubt(r) {        // { score, items: [{ a, why, w }] } dei dubbi ancora aperti dello scambio
+  const items = [];
+  for (const a of actionsOf(r)) for (const [why, w] of doubtsOf(r, a)) items.push({ a, why, w });
+  return { score: items.reduce((s, x) => s + x.w, 0), items };
+}
+const DQ_MIN = 1;               // punteggio da cui uno scambio va nella lista
+function doubtRallies() { return DATA.rallies.map(r => ({ r, ...rallyDoubt(r) })).filter(x => x.score >= DQ_MIN).sort((x, y) => y.score - x.score || x.r.t_start - y.r.t_start); }
+const DQ_HI = 5;               // da qui «molto dubbio»: di solito più di un segnale insieme
+const level = s => s >= DQ_HI ? ["hi", "molto dubbio"] : s >= 2 ? ["mid", "dubbio"] : ["mid", "da guardare"];
+function openDoubt(r) {         // apre lo scambio sul primo tocco dubbio
+  setView("scambio"); openRally(r);
+  const d = rallyDoubt(r).items.sort((x, y) => y.w - x.w || x.a.t - y.a.t)[0];
+  if (d) pickTouch(r, d.a);
+}
+function nextDoubt(r) { const L = doubtRallies().filter(x => x.r !== r); if (L.length) openDoubt(L[0].r); }
+let LEARN = null;
+function learningNote() {
+  const S = LEARN || DATA.learning; if (!S) return "";
+  const t = `Archivio comune: ${S.scambi_controllati} ${S.scambi_controllati === 1 ? "scambio controllato" : "scambi controllati"} e ${S.tocchi} tocchi in ${S.partite} ${S.partite === 1 ? "partita" : "partite"}. `;
+  if (S.modello_attivo) return t + "Il modello addestrato sulle tue correzioni è attivo: i suoi dubbi sono in questa lista (si aggiornano rianalizzando).";
+  const mr = Math.max(0, S.servono.scambi - S.scambi_controllati), mt = Math.max(0, S.servono.tocchi - S.tocchi);
+  return t + `Il modello che impara dalle tue correzioni parte quando ne ha abbastanza: mancano ${mr ? mr + " scambi controllati" : ""}${mr && mt ? " e " : ""}${mt ? mt + " tocchi" : ""}. Per ora i dubbi vengono dalle regole del gioco e dalle indecisioni del programma.`;
+}
+function renderDoubts(C) {
+  const L = doubtRallies(), hi = L.filter(x => x.score >= DQ_HI).length;
+  const card = el("div", { class: "card", style: "margin-bottom:12px" },
+    el("h2", { style: "margin:0 0 6px;font-size:16px" }, L.length ? `${L.length} ${L.length === 1 ? SEQ.toLowerCase() : SEQS} da controllare` + (hi ? ` · ${hi} molto dubbi` : "") : "Niente da controllare"),
+    el("div", { class: "lb" }, "Apri uno scambio, sistema i tocchi (o premi «È giusto») e segnalo «controllato»: diventa un esempio da cui il programma impara, per questa e per le prossime partite. I più dubbi sono in cima."),
+    el("div", { class: "lb", style: "margin-top:6px", id: "lnote" }, learningNote()));
+  const list = el("div", { class: "dlist" });
+  for (const x of L) {
+    const [cls, txt] = level(x.score), seen = new Set(), ul = el("ul", {});
+    for (const d of x.items.sort((p, q) => q.w - p.w || p.a.t - q.a.t)) {
+      if (seen.has(d.why) || seen.size >= 4) continue; seen.add(d.why);
+      ul.append(el("li", {}, el("span", {}, mmss(d.a.t).slice(0, -1)), " " + cap(cur(x.r, d.a).label) + ": " + d.why));
+    }
+    const b = el("button", { class: "drow" }, el("div", {}, el("b", {}, `${SEQ} ${x.r.members.join("+")}`), el("div", { class: "lb" }, mmss(x.r.t_start).slice(0, -3))), ul, el("span", { class: "lvl " + cls }, txt));
+    b.onclick = () => openDoubt(x.r); list.append(b);
+  }
+  C.append(card, list);
+  if (API) fetch("/api/learning").then(r => r.ok ? r.json() : null).then(S => { if (S) { LEARN = S; const n = $("lnote"); if (n) n.textContent = learningNote(); } }).catch(() => {});
+}
+const thumbSrc = t => t.startsWith("data:image/") ? t : "players/" + t;    // nel file per l'iPad le foto sono dentro
+const autoPlayer = (r, a) => PL && PL.touches[key(r, a)] ? PL.touches[key(r, a)].player : null;
+const cur = (r, a) => {
+  const c = Object.assign({ label: a.label, side: a.side, num: "", val: "", player: autoPlayer(r, a) }, corr[key(r, a)] || {});
+  if (c.player !== null && c.player !== undefined && c.player !== "") c.player = rootPlayer(+c.player);
+  return c;
+};
+// giocatrici unite a mano ("è la stessa di ...") e nascoste ("non è una giocatrice")
+function rootPlayer(pid) { const seen = new Set(); while ((corr["pmerge:" + pid] || {}).into !== undefined && !seen.has(pid)) { seen.add(pid); pid = +corr["pmerge:" + pid].into; } return pid; }
+const pinfo = pid => corr["pname:" + pid] || {};
+function pname(pid) {
+  if (pid === null || pid === undefined || pid === "") return "";
+  const i = pinfo(pid); const num = i.num ? "#" + i.num + " " : "";
+  return (num + (i.name || "")).trim() || `G${+pid + 1}`;
+}
+const isFund = l => FUND.some(f => f.key === l);
+const live = (a, c) => isFund(c.label) || (a.in_play && c.label !== "errore: non è palla");   // anche un «fuori gioco» corretto a mano è un tocco
+const visiblePlayers = () => PL ? PL.players.filter(p => rootPlayer(p.id) === p.id && !pinfo(p.id).hidden) : [];
+const teamOfSide = sd => (DATA.sides[sd] || "").includes("rossa") ? "rossa" : "scura";
+let playerF = "", showMinor = false;
+// ---------- punteggio della partita
+// Si indica chi vince ogni scambio; il punteggio (lato telecamera – lato opposto) si calcola da solo
+// partendo da quello iniziale. Se in uno scambio lo si scrive a mano, da lì si riparte con quello
+// (utile se il video salta degli scambi).
+const parseScore = s => { const m = /^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/.exec(s || ""); return m ? [+m[1], +m[2]] : null; };
+const winnerOf = r => (corr["win:" + r.n] || {}).winner || "";
+const manualScore = r => (corr["score:" + r.n] || {}).score || "";
+function scoresAtStart() {
+  let cur = parseScore((corr["set0"] || {}).score) || [0, 0];
+  const out = {};
+  for (const r of DATA.rallies) {
+    const man = parseScore(manualScore(r));
+    if (man) cur = man;
+    out[r.n] = cur.slice();
+    const w = winnerOf(r);
+    if (w === "V") cur = [cur[0] + 1, cur[1]];
+    if (w === "L") cur = [cur[0], cur[1] + 1];
+  }
+  out.final = cur;
+  return out;
+}
+let SCORES = {};
+const scoreOf = r => (SCORES[r.n] ? SCORES[r.n].join("-") : "");
+function save() { persist(); updFix(); }
+function setCorr(r, a, patch, rerender = true) {
+  const k = key(r, a);
+  corr[k] = Object.assign({}, corr[k] || {}, patch, { t: a.t_auto !== undefined ? a.t_auto : a.t, rally: a.rn ?? r.n, auto_label: a.label, auto_side: a.side });
+  save(); if (rerender) render();
+}
+function setScore(r, s) { if (s) corr["score:" + r.n] = { score: s, rally: r.n }; else delete corr["score:" + r.n]; save(); render(); }
+function setChecked(r, on) {
+  // fotografia dei tocchi come sono ora (con le correzioni): resta valida anche se l'analisi cambia
+  if (on) corr["ok:" + r.n] = { rally: r.n, t_start: r.t_start, t_end: r.t_end, when: Date.now() / 1000,
+    touches: actionsOf(r).map(a => { const c = cur(r, a); return { t: a.t, flight: a.flight, label: c.label, side: c.side, added: !!a.added }; }) };
+  else delete corr["ok:" + r.n];
+  save(); render();
+}
+function setWinner(r, w) { if (w) corr["win:" + r.n] = { winner: w, rally: r.n }; else delete corr["win:" + r.n]; save(); render(); }
+function updFix() {
+  const n = Object.keys(corr).length;
+  const t = n === 1 ? "1 modifica" : n ? `${n} modifiche` : "nessuna modifica";
+  document.getElementById("nfix").title = API ? `${t} · ${saveState}` : (n ? t + " salvate in questo browser" : t);
+  chrome();
+}
+function seek(t) { const r = rallyAt(t); if (r) { curN = r.n; studio(); } v.currentTime = Math.max(0, t - 0.8); v.play(); }
+
+// ---------- comandi del video: fotogramma per fotogramma, ±2 s, rallentatore
+const FPS = DATA.fps || 25;
+function vStep(sec) { v.pause(); v.currentTime = Math.min(v.duration || 1e9, Math.max(0, v.currentTime + sec)); }
+function vFrame(n) { v.pause(); const f = Math.floor(v.currentTime * FPS + 1e-6) + n; /* fotogramma attuale; ci si mette a metà */ v.currentTime = Math.max(0, (f + 0.5) / FPS); }
+function vRate(r) {
+  v.playbackRate = r; v.defaultPlaybackRate = r;
+  document.querySelectorAll("#vctl [data-rate]").forEach(b => b.classList.toggle("on", +b.dataset.rate === r));
+}
+function vToggle() { v.paused ? v.play() : v.pause(); }
+document.querySelectorAll("#vctl [data-step]").forEach(b => b.onclick = () => vStep(+b.dataset.step));
+document.querySelectorAll("#vctl [data-frame]").forEach(b => b.onclick = () => vFrame(+b.dataset.frame));
+document.querySelectorAll("#vctl [data-rate]").forEach(b => b.onclick = () => vRate(+b.dataset.rate));
+const $ = id => document.getElementById(id);
+const SVGI = (d, fill) => `<svg viewBox="0 0 24 24" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}><path d="${d}"/></svg>`;
+const IC = { play: SVGI("M7 4l13 8-13 8z", 1), pause: SVGI("M6 4h4v16H6zM14 4h4v16h-4z", 1), snd: SVGI("M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"), mute: SVGI("M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5") };
+$("vplay").onclick = vToggle; $("vtouch").onclick = touchHere; v.onclick = vToggle;
+$("vmute").onclick = () => { v.muted = !v.muted; vShow(); };
+const vtime = $("vtime");
+function vShow() {
+  const t = v.currentTime || 0;
+  vtime.textContent = `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")} · fotogramma ${Math.floor(t * FPS)}`;
+  const i = v.paused ? IC.play : IC.pause; if ($("vplay").dataset.i !== i) { $("vplay").innerHTML = i; $("vplay").dataset.i = i; }
+  $("vmute").innerHTML = v.muted ? IC.mute : IC.snd; $("vmute").title = v.muted ? "Riattiva l'audio" : "Togli l'audio";
+}
+["timeupdate", "seeked", "play", "pause", "loadedmetadata"].forEach(e => v.addEventListener(e, vShow));
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase(), k = e.key;
+  if (["input", "select", "textarea"].includes(tag)) return;
+  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? history_(REDO, UNDO) : history_(UNDO, REDO); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (k === ",") vFrame(-1); else if (k === ".") vFrame(1);
+  else if (k === "ArrowLeft") vStep(-2); else if (k === "ArrowRight") vStep(2);
+  else if (view === "scambio" && k === "ArrowUp") goRally(-1); else if (view === "scambio" && k === "ArrowDown") goRally(1);
+  else if (k === " " && tag !== "button") vToggle();
+  else if (k === "t" || k === "T") touchHere();
+  else return;
+  e.preventDefault();
+});
+
+// ---------- esportare pezzi di filmato (un'azione intera, o un pezzo scelto sotto il video)
+const EXP = {};       // stato dei pannelli, che sopravvive al ridisegno del report: chiave "r<n>" o "video"
+const fmtS = t => (Math.round(t * 100) / 100).toFixed(2);
+let previewStop = null;
+v.addEventListener("timeupdate", () => { if (previewStop !== null && v.currentTime >= previewStop) { v.pause(); previewStop = null; } });
+function exportPanel(id, defaults) {
+  const S = EXP[id] || (EXP[id] = Object.assign({ src: "annotato", speed: 1 }, defaults));
+  const box = el("div", { class: "xpanel" });
+  const num = (k) => { const i = el("input", { type: "number", step: (1 / FPS).toFixed(2), min: 0, value: fmtS(S[k]) }); i.oninput = () => { S[k] = Math.max(0, +i.value || 0); dur(); }; return i; };
+  const ia = num("a"), ib = num("b");
+  const d = el("span", { class: "dur" });
+  const dur = () => { d.textContent = S.b > S.a ? `durata ${fmtS(S.b - S.a)} s` : "la fine deve venire dopo l'inizio"; d.className = S.b > S.a ? "dur" : "dur err"; go.disabled = !(S.b > S.a) || !API; };
+  const here = (k, inp) => { const b = el("button", { class: "xbtn", title: k === "a" ? "Usa il fotogramma che si vede ora come inizio" : "Usa il fotogramma che si vede ora come fine" }, k === "a" ? "⇤ dal video" : "dal video ⇥");
+    b.onclick = () => { S[k] = Math.floor((v.currentTime || 0) * FPS + 1e-6) / FPS; inp.value = fmtS(S[k]); dur(); }; return b; };
+  const goA = el("button", { class: "xbtn", title: "Porta il video all'inizio" }, "vai"); goA.onclick = () => { v.pause(); v.currentTime = S.a + 0.5 / FPS; };
+  const goB = el("button", { class: "xbtn", title: "Porta il video alla fine" }, "vai"); goB.onclick = () => { v.pause(); v.currentTime = Math.max(0, S.b - 0.5 / FPS); };
+  const prev = el("button", { class: "xbtn", title: "Guarda il pezzo nel video sopra" }, "▶ Anteprima");
+  prev.onclick = () => { v.currentTime = S.a; previewStop = S.b; v.playbackRate = S.speed; v.play(); };
+  const srcSel = el("select", { title: "Quale video esportare" });
+  [["annotato", "con traiettorie"], ["orig", "originale"]].forEach(([k, n]) => { const o = el("option", { value: k }, n); if (S.src === k) o.selected = true; srcSel.append(o); });
+  srcSel.onchange = () => S.src = srcSel.value;
+  const spSel = el("select", { title: "Velocità della clip" });
+  [[1, "normale"], [0.5, "rallentata ½"], [0.25, "rallentata ¼"]].forEach(([k, n]) => { const o = el("option", { value: k }, n); if (+S.speed === k) o.selected = true; spSel.append(o); });
+  spSel.onchange = () => S.speed = +spSel.value;
+  const nm = el("input", { type: "text", value: S.name || "", placeholder: "Nome del file" }); nm.oninput = () => S.name = nm.value;
+  const res = el("div", { class: "res" });
+  const go = el("button", { class: "xbtn go" }, "⤓ Esporta");
+  const showRes = () => {
+    res.innerHTML = "";
+    if (S.busy) res.append("Esporto… (qualche secondo)");
+    else if (S.err) res.append(el("span", { class: "err" }, S.err));
+    else if (S.done) {
+      const f = el("a", { href: "#" }, "Mostra nel Finder");
+      f.onclick = e => { e.preventDefault(); fetch(`/api/matches/${APP_ID}/reveal`, { method: "POST", body: JSON.stringify({ file: S.done.file }) }); };
+      res.append(`✓ ${S.done.file} · ${S.done.seconds} s · ${S.done.mb} MB · `, f, " · ", el("a", { href: S.done.url, download: S.done.file }, "Scarica"));
+    }
+  };
+  go.onclick = async () => {
+    S.busy = true; S.err = null; S.done = null; showRes(); go.disabled = true;
+    try {
+      const r = await fetch(`/api/matches/${APP_ID}/export`, { method: "POST", body: JSON.stringify({ source: S.src, clip: { a: S.a, b: S.b, speed: S.speed, name: S.name } }) });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+      S.done = j;
+    } catch (e) { S.err = "Esportazione non riuscita: " + e.message; }
+    S.busy = false; showRes(); dur();
+  };
+  box.append(
+    el("div", { class: "xr" }, el("label", {}, "Inizio", ia), here("a", ia), goA, el("span", { style: "width:10px" }), el("label", {}, "Fine", ib), here("b", ib), goB, d),
+    el("div", { class: "xr" }, el("label", {}, "Video", srcSel), el("label", {}, "Velocità", spSel), prev),
+    el("div", { class: "xr" }, nm, go),
+    res);
+  if (!API) res.append("Per esportare apri il report dall'app Volley Tracker.");
+  dur(); showRes();
+  return box;
+}
+function rallyExport(r) {
+  const id = "r" + r.n, wrap = el("div", { style: "margin-top:10px" });
+  const b = el("button", { class: "xbtn" + (EXP[id] && EXP[id].open ? " on" : ""), title: "Esporta il filmato di questa azione" }, "⤓ Esporta azione");
+  b.onclick = () => { const S = EXP[id] || (EXP[id] = { a: r.t_start, b: r.t_end, src: "annotato", speed: 1, name: `${SEQ} ${r.members.join("+")}` }); S.open = !S.open; render(); };
+  wrap.append(b);
+  if (EXP[id] && EXP[id].open) {
+    const reset = el("button", { class: "xbtn", title: "Torna a inizio e fine dello scambio come in tabella", style: "margin-left:6px" }, "↺ come in tabella");
+    reset.onclick = () => { Object.assign(EXP[id], { a: r.t_start, b: r.t_end }); render(); };
+    wrap.append(reset, exportPanel(id, { a: r.t_start, b: r.t_end, name: `${SEQ} ${r.members.join("+")}` }));
+  }
+  return wrap;
+}
+// ---------- campo dall'alto: x 0..9, y 0..18 (y=0 fondo lato telecamera, in basso)
+function court(w, flights) {
+  const m = 2.2, sc = w / (9 + 2 * m), h = (18 + 2 * m) * sc;
+  const X = x => (x + m) * sc, Y = y => (18 + m - y) * sc;
+  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, svg: 1 });
+  s.append(el("rect", { x: X(0), y: Y(18), width: 9 * sc, height: 18 * sc, fill: "#d9a35a", "fill-opacity": .35, stroke: "#999", svg: 1 }));
+  for (const y of [6, 12]) s.append(el("line", { x1: X(0), x2: X(9), y1: Y(y), y2: Y(y), stroke: "#999", "stroke-dasharray": "3 2", svg: 1 }));
+  for (const x of [3, 6]) s.append(el("line", { x1: X(x), x2: X(x), y1: Y(0), y2: Y(18), stroke: "#999", "stroke-opacity": .35, "stroke-dasharray": "1 3", svg: 1 }));
+  s.append(el("line", { x1: X(-.6), x2: X(9.6), y1: Y(9), y2: Y(9), stroke: "#444", "stroke-width": 2.5, svg: 1 }));
+  for (const f of flights) {
+    if (f.pt) {
+      const p0 = f.curve[0];
+      s.append(el("circle", { cx: X(p0[0]), cy: Y(p0[1]), r: f.big ? 6 : (w > 150 ? 4 : 3.2), fill: f.color, "fill-opacity": .9, stroke: "#0a0e17", "stroke-width": 1, svg: 1 }));
+      continue;
+    }
+    const pts = f.curve.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    s.append(el("polyline", { points: pts, fill: "none", stroke: f.color, "stroke-width": f.big ? 2.6 : (w > 200 ? 1.8 : 1.4), "stroke-opacity": .9, svg: 1 }));
+    const p0 = f.curve[0];
+    s.append(el("circle", { cx: X(p0[0]), cy: Y(p0[1]), r: 2.6, fill: f.color, svg: 1 }));
+    const [lx, ly] = f.land || f.curve[f.curve.length - 1], d = 3;
+    s.append(el("path", { d: `M${X(lx)-d},${Y(ly)-d}L${X(lx)+d},${Y(ly)+d}M${X(lx)-d},${Y(ly)+d}L${X(lx)+d},${Y(ly)-d}`, stroke: f.color, "stroke-width": 1.6, svg: 1 }));
+  }
+  return s;
+}
+// Il campo cambia con quello che scegli: tutto un fondamentale (menu), un solo tocco (clic sulla riga),
+// nella vista Scambi lo scambio che si sta guardando. Battute, attacchi e free ball: la direzione;
+// alzate, ricezioni, muri, difese: il punto in cui è stata toccata la palla.
+const MODE = { "battuta": "dir", "attacco": "dir", "palla free": "dir", "alzata": "pt", "ricezione": "pt", "muro": "pt", "difesa": "pt" };
+let mapOverview = { title: "", flights: [], legend: [] }, mapSel = null, mapRally = null;
+const MAPK = "vt-report-map";
+const MAPST = Object.assign({ big: false, right: false, off: false }, JSON.parse(localStorage.getItem(MAPK) || "{}"));
+function setMap(title, flights, legend = []) { mapOverview = { title, flights, legend }; }
+function touchFlight(r, a, c, color, big) {
+  if (a.added || c.label === "errore: non è palla") return null;
+  const fl = DATA.flights[a.flight]; if (!fl) return null;
+  return { curve: fl.curve, land: fl.land, color: color || COL[c.side], pt: MODE[c.label] === "pt", big };
+}
+function findSel() {
+  if (!mapSel) return null;
+  const r = DATA.rallies.find(x => x.n === mapSel.rn); if (!r) return null;
+  const a = actionsOf(r).find(x => key(r, x) === mapSel.k); return a ? { r, a } : null;
+}
+function selectTouch(r, a) {
+  const k = key(r, a);
+  mapSel = mapSel && mapSel.k === k && mapSel.rn === r.n ? null : { rn: r.n, k }; curN = r.n;
+  markSel(); drawMap(); studio();
+}
+function markSel() {
+  document.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel"));
+  if (mapSel) document.querySelectorAll(`tr[data-k="${mapSel.rn}|${mapSel.k}"]`).forEach(x => x.classList.add("sel"));
+}
+function drawMap() {
+  let title, flights, legend = [], single = false;
+  const sel = findSel();
+  mapRally = null;
+  if (sel) {
+    const { r, a } = sel, c = cur(r, a), f = touchFlight(r, a, c, null, true);
+    title = `${c.label[0].toUpperCase() + c.label.slice(1)} · ${a.t.toFixed(2)} s · ${SEQ} ${r.n}`;
+    flights = f ? [f] : []; single = true;
+    if (!f) title += " (senza traiettoria)";
+  } else if (view === "scambi" && (mapRally = rallyAt(v.currentTime || 0))) {
+    const r = mapRally;
+    flights = actionsOf(r).filter(a => a.in_play).map(a => touchFlight(r, a, cur(r, a))).filter(Boolean);
+    title = `${SEQ} ${r.n} dall'alto`;
+    legend = ["V", "L"].map(sd => [DATA.sides[sd], COL[sd], actionsOf(r).filter(a => a.in_play && cur(r, a).side === sd).length]);
+  } else ({ title, flights, legend } = mapOverview);
+  const w = MAPST.big ? 170 : 92;
+  document.getElementById("mapTitle").textContent = title;
+  const m = document.getElementById("map"); m.innerHTML = ""; m.append(court(w, flights));
+  if (single) {
+    const back = el("div", { class: "clr" }, "× " + (view === "scambi" ? "torna allo scambio" : "torna a tutte"));
+    back.onclick = () => { mapSel = null; markSel(); drawMap(); };
+    m.append(back);
+  }
+  const lg = document.getElementById("mapLegend"); lg.innerHTML = "";
+  for (const [name, color, n] of legend) lg.append(el("span", { class: "chip" }, el("span", { class: "sw", style: `background:${color}` }), `${name} (${n})`));
+}
+function applyLayout() {
+  const mb = $("mapBox"); mb.classList.toggle("right", MAPST.right); mb.classList.toggle("off", MAPST.off); $("vmap").style.display = MAPST.off ? "" : "none";
+  const w = +localStorage.getItem("vt-analisi-tabella") || 0; w ? document.body.style.setProperty("--tw", w + "%") : document.body.style.removeProperty("--tw");
+}
+(() => {          // bordo della tabella: si trascina per dare più spazio al video o all'elenco
+  const sp = $("split"); let on = false;
+  sp.onpointerdown = e => { on = true; sp.setPointerCapture(e.pointerId); };
+  sp.onpointermove = e => { if (!on) return; localStorage.setItem("vt-analisi-tabella", Math.min(75, Math.max(32, 100 - e.clientX / innerWidth * 100)).toFixed(1)); applyLayout(); };
+  sp.onpointerup = sp.onpointercancel = () => on = false;
+  sp.ondblclick = () => { localStorage.removeItem("vt-analisi-tabella"); applyLayout(); };
+})();
+const saveMapSt = () => { localStorage.setItem(MAPK, JSON.stringify(MAPST)); applyLayout(); drawMap(); };
+$("mBig").onclick = () => { MAPST.big = !MAPST.big; saveMapSt(); };
+$("mCorner").onclick = () => { MAPST.right = !MAPST.right; saveMapSt(); };
+$("mHide").onclick = () => { MAPST.off = true; saveMapSt(); };
+$("vmap").onclick = () => { MAPST.off = false; saveMapSt(); };
+
+// ---------- tocchi aggiunti a mano (il programma non ha visto il volo, es. un attacco perso)
+// in corr["<scambio>:a<id>"] = { added: true, after: <volo o tocco dopo cui va>, t, label, side, ... }
+function addedOf(r) {
+  const out = [];
+  for (const m of r.members || [r.n]) {
+    const p = m + ":a";
+    for (const [k, e] of Object.entries(corr)) if (k.startsWith(p) && e && e.added)
+      out.push({ rn: m, flight: k.slice(String(m).length + 1), t: e.t, label: e.label0, side: e.side0, in_play: true, added: true, after: e.after, speed_ok: false, speed_kmh: 0 });
+  }
+  return out;
+}
+function actionsOf(r) {
+  // i tocchi aggiunti vanno al loro momento nel filmato (a parità di tempo dopo quelli del programma);
+  // i tocchi del programma risincronizzati a mano (⏱) prendono il tempo corretto
+  const out = r.actions.filter(a => !(corr[key(r, a)] || {}).removed).map(a => { const c = corr[key(r, a)]; return c && c.t_sync != null ? Object.assign({}, a, { t: c.t_sync, t_auto: a.t, synced: true }) : a; })
+    .sort((x, y) => x.t - y.t);
+  for (const b of addedOf(r).sort((x, y) => x.t - y.t)) {
+    let i = out.length;
+    while (i > 0 && out[i - 1].t > b.t) i--;
+    out.splice(i, 0, b);
+  }
+  return out;
+}
+const snapT = t => Math.round(Math.floor(t * FPS + 1e-6) / FPS * 100) / 100;   // inizio del fotogramma che si vede
+function rallyAt(t) { return DATA.rallies.find(r => t >= r.t_start - 0.5 && t <= r.t_end + 1); }
+function addTouchAt(r, t) {
+  const list = actionsOf(r).filter(b => b.in_play || b.added);
+  const prevA = list.filter(b => b.t <= t).pop();
+  const prev = prevA ? cur(r, prevA) : null;
+  const side = !prev ? "V" : ["attacco", "battuta", "palla free"].includes(prev.label) ? (prev.side === "V" ? "L" : "V") : prev.side;
+  const k = r.n + ":a" + Date.now().toString(36);
+  corr[k] = { added: true, after: prevA ? prevA.flight : null, t: snapT(t), rally: r.n, label0: "attacco", side0: side, label: "attacco", side };
+  mapSel = { rn: r.n, k }; curN = r.n; itab = "tocco";
+  save(); render();
+  flashRow(corr[k].t);
+}
+function flashRow(t) {
+  setTimeout(() => { const tr = [...document.querySelectorAll("tr[data-t]")].find(x => Math.abs(+x.dataset.t - t) < 0.005); if (tr) { tr.scrollIntoView({ block: "nearest" }); tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 1200); } }, 30);
+}
+function touchHere() {          // pulsante «+ tocco qui» e tasto T: tocco al fotogramma che si vede
+  const t = v.currentTime || 0, r = rallyFor(t);
+  if (!r) return;
+  v.pause(); addTouchAt(r, t);
+}
+function syncTouch(r, a) {      // ⏱: mette il tocco al fotogramma che si vede ora nel video
+  const k = key(r, a), t = v.currentTime || 0;
+  // si può andare oltre l'intervallo stimato (lo scambio si allarga), ma non dentro un altro scambio
+  const other = DATA.rallies.find(x => x !== r && t >= x.t_start && t <= x.t_end);
+  if (other) { alert(`In questo momento (${t.toFixed(1)} s) il filmato è dentro ${SEQ.toLowerCase()} ${other.members.join("+")} (${other.t_start.toFixed(1)}–${other.t_end.toFixed(1)} s). Se è la stessa azione, prima uniscile con «⤒ unisci alla precedente».`); return; }
+  const nt = snapT(t);
+  if (a.added) { if (!corr[k]) return; corr[k].t = nt; save(); render(); }
+  else setCorr(r, a, { t_sync: nt });
+  flashRow(nt);
+}
+function unsyncTouch(r, a) {    // torna al tempo trovato dal programma
+  const k = key(r, a); if (!corr[k]) return;
+  delete corr[k].t_sync;
+  const rest = Object.keys(corr[k]).filter(x => !["t", "rally", "auto_label", "auto_side"].includes(x));
+  if (!rest.length) delete corr[k];
+  save(); render();
+}
+function addTouch(r, a, list) {
+  // se il video è fermo dentro questo scambio, il tocco va proprio lì; altrimenti a metà con il successivo
+  const vt = v.currentTime || 0;
+  if (v.readyState > 0 && vt > 0 && rallyFor(vt) === r) { v.pause(); return addTouchAt(r, vt); }
+  const i = list.indexOf(a), nx = list.slice(i + 1).find(b => b.in_play);
+  const t = nx ? (a.t + nx.t) / 2 : a.t + 1;
+  v.pause(); v.currentTime = t;
+  const prev = cur(r, a);
+  const side = ["attacco", "battuta", "palla free"].includes(prev.label) ? (prev.side === "V" ? "L" : "V") : prev.side;
+  const k = r.n + ":a" + Date.now().toString(36);
+  corr[k] = { added: true, after: a.flight, t: snapT(t), rally: r.n, label0: "attacco", side0: side, label: "attacco", side };
+  save(); render(); flashRow(corr[k].t);
+}
+// togliere un tocco del programma: resta nelle correzioni come «errore: non è palla» (serve a misurare
+// e addestrare il riconoscimento), ma sparisce dall'elenco; «rimetti» lo riporta com'era
+const removedOf = r => r.actions.filter(a => (corr[key(r, a)] || {}).removed);
+function removeTouch(r, a) {
+  if (a.added) return delTouch(r, a);
+  const k = key(r, a), prev = corr[k] || {};
+  const patch = { removed: true, label: "errore: non è palla" };
+  if (prev.label !== undefined) patch.prev_label = prev.label;
+  if (mapSel && mapSel.k === k) mapSel = null;
+  setCorr(r, a, patch);
+}
+function restoreTouches(r) {
+  for (const a of removedOf(r)) {
+    const e = corr[key(r, a)];
+    delete e.removed;
+    if (e.prev_label !== undefined) { e.label = e.prev_label; delete e.prev_label; } else delete e.label;
+    if (Object.keys(e).every(x => ["t", "rally", "auto_label", "auto_side"].includes(x))) delete corr[key(r, a)];
+  }
+  save(); render();
+}
+function delTouch(r, a) {
+  const k = key(r, a);
+  for (const [kk, e] of Object.entries(corr)) if (e && e.added && String(e.after) === String(a.flight) && e.rally === (a.rn ?? r.n)) e.after = corr[k].after;
+  delete corr[k]; save(); render();
+}
+
+// ---------- elenco di tutti i tocchi con le correzioni applicate
+function allTouches() {
+  const out = [];
+  for (const r of DATA.rallies) for (const a of actionsOf(r)) {
+    const c = cur(r, a);
+    if (!a.in_play && !isFund(c.label)) continue;
+    const fl = a.added ? null : DATA.flights[a.flight];
+    out.push({ r, a, c, fl, f: fl ? fl.feat[c.side] : (a.added ? {} : null) });
+  }
+  return out;
+}
+
+// ---------- colonne specifiche per fondamentale
+const z = x => x === null || x === undefined ? "–" : (x === "fuori" ? "fuori" : "zona " + x);
+const m = x => x === null || x === undefined ? "–" : x.toFixed(1) + " m";
+const kmh = x => x === null || x === undefined ? "–" : Math.round(x) + " km/h";  // "–": volo troppo corto per misurarla
+const SPEC = {
+  "battuta":    { cols: [["Da", f => z(f.from_zone)], ["Arriva in", f => z(f.to_zone)], ["Velocità", f => kmh(f.speed_kmh)], ["Altezza colpo", f => m(f.h_contact)], ["Sopra la rete", f => m(f.net_clear)], ["Lunghezza", f => m(f.dist_m)]],
+                  group: f => z(f.to_zone), groupName: "zona di arrivo" },
+  "ricezione":  { cols: [["Zona", f => z(f.from_zone)], ["Altezza tocco", f => m(f.h_contact)], ["Altezza max", f => m(f.h_max)], ["Distanza dal punto di alzata", f => m(f.to_setter_m)]],
+                  group: f => z(f.from_zone), groupName: "zona di ricezione" },
+  "alzata":     { cols: [["Destinazione", f => f.set_type], ["Zona arrivo", f => z(f.set_zone)], ["Distanza", f => m(f.dist_m)], ["Altezza tocco", f => m(f.h_contact)], ["Altezza max", f => m(f.h_max)], ["Da zona", f => z(f.from_zone)]],
+                  group: f => f.set_type, groupName: "destinazione" },
+  "attacco":    { cols: [["Da", f => z(f.from_zone)], ["Arriva in", f => z(f.to_zone)], ["Velocità", f => kmh(f.speed_kmh)], ["Altezza colpo", f => m(f.h_contact)], ["Sopra la rete", f => m(f.net_clear)]],
+                  group: f => z(f.from_zone), groupName: "zona d'attacco" },
+  "muro":       { cols: [["Zona", f => z(f.from_zone)], ["Altezza", f => m(f.h_contact)]],
+                  group: f => z(f.from_zone), groupName: "zona" },
+  "difesa":     { cols: [["Zona", f => z(f.from_zone)], ["Altezza tocco", f => m(f.h_contact)], ["Altezza max", f => m(f.h_max)], ["Distanza dal punto di alzata", f => m(f.to_setter_m)]],
+                  group: f => z(f.from_zone), groupName: "zona" },
+  "palla free": { cols: [["Da", f => z(f.from_zone)], ["Arriva in", f => z(f.to_zone)]],
+                  group: f => z(f.to_zone), groupName: "zona di arrivo" },
+};
+
+function tabs() {
+  const T = document.getElementById("tabs"); T.innerHTML = "";
+  const touches = allTouches().filter(x => !teamF || x.c.side === teamF);
+  const mk = (id, name, n) => {
+    const b = el("button", { class: view === id ? "on" : "" }, name, n !== null ? el("span", { class: "n" }, String(n)) : "");
+    b.onclick = () => { view = id; catF = null; mapSel = null; render(); document.getElementById("content").scrollTop = 0; };
+    T.append(b);
+  };
+  if (view === "scambi" || view === "giocatrici" || view === "dubbi") return;
+  for (const f of FUND) mk(f.key, f.name, touches.filter(x => x.c.label === f.key).length);
+}
+
+function labelSelect(r, a, c) {
+  const sel = el("select", { class: "lab" });
+  for (const L of LABELS) { const o = el("option", { value: L }, L); if (L === c.label) o.selected = true; sel.append(o); }
+  sel.onchange = () => setCorr(r, a, { label: sel.value });
+  return sel;
+}
+function sideSelect(r, a, c) {
+  const ss = el("select", { class: "sd", title: "Squadra: Tel = lato telecamera, Opp = lato opposto" });
+  for (const sd of ["V", "L"]) { const o = el("option", { value: sd }, sd === "V" ? "Tel" : "Opp"); if (sd === c.side) o.selected = true; ss.append(o); }
+  ss.onchange = () => setCorr(r, a, { side: ss.value });
+  return ss;
+}
+function playerSelect(r, a, c) {
+  if (!PL) return numInput(r, a, c);
+  const s = el("select", { class: "pl", title: "Chi ha toccato la palla" + (autoPlayer(r, a) !== null ? " (proposta automatica)" : "") });
+  if (c.player === null || c.player === undefined || c.player === "") s.append(el("option", { value: "" }, "—"));
+  else s.append(el("option", { value: c.player }, pname(c.player)));
+  const fill = () => { if (s.dataset.full) return; s.dataset.full = 1; s.innerHTML = "";
+  s.append(el("option", { value: "" }, "—"));
+  const team = teamOfSide(c.side);
+  for (const p of visiblePlayers().sort((x, y) => (x.team !== team) - (y.team !== team))) {
+    const o = el("option", { value: p.id }, pname(p.id) + (p.team !== team ? " (altra sq.)" : ""));
+    if (c.player === p.id) o.selected = true;
+    s.append(o);
+  }
+  };
+  s.addEventListener("mousedown", fill); s.addEventListener("focus", fill);
+  s.onchange = () => setCorr(r, a, { player: s.value === "" ? "" : +s.value });
+  return s;
+}
+function numInput(r, a, c) {
+  const i = el("input", { class: "sm", placeholder: "n°", value: c.num, inputmode: "numeric", title: "Numero di maglia" });
+  i.onchange = () => setCorr(r, a, { num: i.value.trim() }, false);
+  return i;
+}
+function valSelect(r, a, c) {
+  const s = el("select", { title: "Valutazione: # perfetto/punto, + positivo, ! sufficiente, - negativo, / scarso, = errore" });
+  for (const [k, txt] of VALS) { const o = el("option", { value: k }, txt); if (k === c.val) o.selected = true; s.append(o); }
+  s.onchange = () => setCorr(r, a, { val: s.value }, false);
+  return s;
+}
+function scoreInput(r) {
+  const i = el("input", { class: "sm score", placeholder: scoreOf(r), value: manualScore(r), "data-r": r.n,
+    title: "Punteggio all'inizio dello scambio (lato telecamera – lato opposto). Calcolato dai punti vinti; scrivilo solo per correggerlo." });
+  i.onchange = () => setScore(r, i.value.trim());
+  return i;
+}
+// pezzi scartati perché senza battuta: si possono recuperare come azione (battuta non vista)
+async function setKeep(t, on) {
+  if (!KEEP) { alert("Per recuperare un'azione apri il report dall'app."); return; }
+  if (on) corr["keep:" + t.toFixed(2)] = { t };
+  else for (const k of Object.keys(corr)) if (k.startsWith("keep:") && Math.abs(parseFloat(k.slice(5)) - t) < 1) delete corr[k];
+  if (TAB) { persist(); alert(on ? "Segnato: diventa uno scambio quando il Mac riceve le modifiche." : "Segnato: il Mac lo toglie quando riceve le modifiche."); return; }
+  clearTimeout(saveTimer);
+  const busy = el("div", { class: "busy" }, el("div", {}, "Rifaccio scambi e fondamentali…"));
+  document.body.append(busy);
+  try {
+    await push();
+    const r = await fetch(`/api/matches/${APP_ID}/rerally`, { method: "POST" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "errore");
+    location.reload();
+  } catch (e) { busy.remove(); alert("Non riuscito: " + e.message); }
+}
+function renderDiscarded(C) {
+  const D = DATA.discarded || [];
+  if (!D.length) return;
+  const box = el("details", { class: "card discard" });
+  const nW = D.filter(x => x.why === "riscaldamento o pausa").length;
+  box.append(el("summary", {}, `Pezzi scartati (${D.length}` + (nW ? `, di cui ${nW} nel riscaldamento o nelle pause tra i set)` : ")")),
+    el("div", { class: "help" }, "Qui c'è la palla in movimento che il programma non ha contato: palleggi tra un'azione e l'altra senza battuta, " +
+      "e tutto quello che succede nel riscaldamento e nelle pause tra i set. Guardali: se uno è un'azione vera, premi «È un'azione» " +
+      "e diventa uno scambio."));
+  const tbl = el("table");
+  for (const x of D) {
+    const b = el("button", { class: "addt", title: "Recupera questo pezzo come scambio" }, "È un'azione");
+    b.onclick = () => setKeep(x.t_start, true);
+    tbl.append(el("tr", {}, el("td", {}, seekBtn(x.t_start)), el("td", { class: "muted" }, `${Math.round(x.t_end - x.t_start)} s`),
+      el("td", { class: "muted" }, `${x.n_flights} voli` + (x.over_net ? " · palla sopra la rete" : "")),
+      el("td", { class: "muted" }, x.why || "senza battuta"), el("td", {}, b)));
+  }
+  box.append(tbl);
+  C.append(box);
+}
+
+function seekBtn(t, exact) {
+  const b = el("button", { class: "seek", title: exact ? "Vai a questo tocco nel filmato (fermo sul fotogramma)" : "Vai al filmato" }, t.toFixed(exact ? 2 : 1) + "s");
+  b.onclick = () => { if (exact) { v.pause(); v.currentTime = t + 0.5 / FPS; } else seek(t); }; return b;
+}
+
+// ---------- vista Scambi
+function renderRallies(C) {
+  const serves = [];
+  const set0 = el("input", { class: "sm score", placeholder: "0-0", value: (corr["set0"] || {}).score || "", title: "Punteggio all'inizio del video" });
+  set0.onchange = () => { const s = set0.value.trim(); if (s) corr["set0"] = { score: s }; else delete corr["set0"]; save(); render(); };
+  const nWin = DATA.rallies.filter(r => winnerOf(r)).length;
+  if (MATCH) C.append(el("div", { class: "card", style: "margin-bottom:14px" },
+    el("div", { class: "toolbar" }, el("b", {}, "Punteggio"), el("span", { class: "muted" }, "all'inizio del video"), set0,
+      el("span", { class: "muted" }, `→ dopo l'ultimo scambio: ${SCORES.final.join("-")} (telecamera – opposto)`)),
+    el("div", { class: "help" }, `Indica in ogni scambio chi ha vinto il punto: il punteggio si aggiorna da solo (${nWin} su ${DATA.rallies.length} indicati). ` +
+      "Se il video salta degli scambi, scrivi il punteggio giusto nello scambio dove riprende.")));
+  for (const r of DATA.rallies) {
+    const card = el("div", { class: "card rally" });
+    const all = actionsOf(r);
+    const acts = all.filter(a => !teamF || !a.in_play || cur(r, a).side === teamF);
+    const hasServe = r.actions.some(a => cur(r, a).label === "battuta");
+    const ws = el("select", { title: "Chi ha vinto lo scambio" });
+    const est = r.outcome ? r.outcome.winner : null;
+    for (const [val, txt] of [["", est ? `– (stima: ${est === "V" ? "Tel" : "Opp"})` : "–"], ["V", "Tel"], ["L", "Opp"]]) {
+      const o = el("option", { value: val }, txt); if (val === winnerOf(r)) o.selected = true; ws.append(o);
+    }
+    ws.onchange = () => setWinner(r, ws.value);
+    const h2 = el("h2", {}, `${SEQ} ${r.members.join("+")}`, el("span", { class: "t" }, `${r.t_start.toFixed(1)}–${r.t_end.toFixed(1)} s`));
+    if (MATCH) h2.append(el("span", { class: "muted" }, "punteggio"), scoreInput(r), el("span", { class: "muted" }, "punto a"), ws);
+    if (MATCH && !hasServe) h2.append(el("span", { class: "badge" }, "battuta non vista"));
+    if (KEEP) {
+      const ok = el("input", { type: "checkbox" }); ok.checked = !!corr["ok:" + r.n];
+      ok.onchange = () => setChecked(r, ok.checked);
+      h2.append(el("label", { class: "muted", title: "Spunta quando hai controllato e corretto tutti i tocchi di questo scambio: diventa un esempio per misurare (e in futuro addestrare) il riconoscimento dei fondamentali" }, ok, " controllato"));
+    }
+    if (r.recovered) {
+      const ub = el("button", { class: "addt", title: "Rimetti questo pezzo tra quelli scartati" }, "Non è un'azione");
+      ub.onclick = () => setKeep(r.t_start, false);
+      h2.append(ub);
+    }
+    if (API) {     // lo mostra shell.js solo se il programma in funzione ha lo Studio 3D
+      h2.append(el("a", { class: "addt studio-only", title: "Rivedi quest'azione in 3D da ogni lato e prova soluzioni diverse",
+        href: `/studio?m=${location.pathname.split("/")[2]}&r=${r.n}` }, "Apri in 3D"));
+    }
+    {
+      if (r !== DATA.rallies[0]) {
+        const jb = el("button", { class: "addt", title: `Il programma ha spezzato in due un'azione unica: unisci ${SEQ.toLowerCase()} ${r.members.join("+")} a quella prima` }, `⤒ unisci alla precedente`);
+        jb.onclick = () => joinRally(r); h2.append(jb);
+      }
+      if (r.members.length > 1) {
+        const sb2 = el("button", { class: "addt", title: "Separa di nuovo i pezzi uniti" }, "✂ separa");
+        sb2.onclick = () => splitRally(r); h2.append(sb2);
+      }
+    }
+    card.append(h2);
+    const body = el("div", { class: "rally-body" });
+    const tbl = el("table");
+    const flights = [];
+    for (const a of acts) {
+      const c = cur(r, a);
+      const tr = el("tr", { "data-t": a.t, "data-k": r.n + "|" + key(r, a), class: (a.in_play ? "" : "off") + (corr[key(r, a)] ? " fixed" : "") + (a.added ? " added" : "") });
+      tr.onclick = e => { if (!e.target.closest("select, input, button.sync, button.addt")) selectTouch(r, a); };
+      const bar = el("td", { class: "side" }); bar.style.background = COL[c.side];
+      const sb = el("button", { class: "sync" + (a.synced || a.added ? " done" : ""), title: "Sincronizza: porta il video sul fotogramma esatto del tocco e premi qui" + (a.synced ? `\n(tempo del programma: ${a.t_auto.toFixed(2)} s)` : "") }, "⏱");
+      sb.onclick = () => syncTouch(r, a);
+      const tcell = el("td", { class: "tcell" }, sb, seekBtn(a.t, a.added || a.synced));
+      if (a.synced) { const ub = el("button", { class: "sync", title: `Torna al tempo trovato dal programma (${a.t_auto.toFixed(2)} s)` }, "↺"); ub.onclick = () => unsyncTouch(r, a); tcell.append(ub); }
+      tr.append(bar, tcell, el("td", {}, labelSelect(r, a, c)), el("td", {}, sideSelect(r, a, c)),
+        el("td", {}, live(a, c) ? playerSelect(r, a, c) : ""), el("td", {}, live(a, c) ? valSelect(r, a, c) : ""),
+        el("td", { class: "num", title: !a.in_play ? "" : a.added ? "Tocco aggiunto a mano" : a.speed_ok === false ? (["battuta", "attacco"].includes(a.label) ? "Velocità non misurata: serve sapere dove stavano chi tocca e chi tocca dopo (giocatrici non riconosciute)" : "Velocità misurata solo per battute e attacchi") :
+          a.speed_how === "cronometro" ? "Velocità media a cronometro: dai piedi di chi tocca a chi tocca dopo (o dove cade la palla), diviso il tempo" +
+            (a.speed_start_kmh ? ` · all'uscita dalla mano (stima dalla traiettoria) ${Math.round(a.speed_start_kmh)} km/h` : "") : "" }, a.added ? "a mano" : a.in_play ? (a.speed_ok === false ? "–" : (a.speed_how === "stima" ? "≈ " : "") + `${Math.round(a.speed_kmh)} km/h`) : ""));
+      const ab = el("button", { class: "addt", title: "Aggiungi un tocco che il programma non ha visto, subito dopo questo" }, "+");
+      ab.onclick = () => addTouch(r, a, all);
+      const td = el("td", {}, ab);
+      const db = el("button", { class: "addt", title: a.added ? "Togli questo tocco aggiunto" : "Togli questo tocco (non è un tocco vero, è doppio…): lo puoi rimettere sotto lo scambio" }, "×");
+      db.onclick = () => removeTouch(r, a); td.append(" ", db);
+      tr.append(td);
+      tbl.append(tr);
+      const fl = a.added ? null : DATA.flights[a.flight];
+      if (a.in_play && c.label !== "errore: non è palla" && fl) flights.push({ curve: fl.curve, land: fl.land, color: COL[c.side] });
+      if (a.in_play && c.label === "battuta" && fl) serves.push({ curve: fl.curve, land: fl.land, color: COL[c.side] });
+    }
+    const left = el("div", { class: "scroll" }, tbl);
+    if (MATCH && r.outcome) left.append(el("div", { class: "outcome" }, `Fine scambio (stima): ${r.outcome.how} → punto probabile ${DATA.sides[r.outcome.winner]}`));
+    const rm = removedOf(r);
+    if (rm.length) {
+      const back = el("button", { class: "addt", title: rm.map(a => `${a.t.toFixed(1)} s · ${a.label}`).join("\n") }, "↺ rimetti");
+      back.onclick = () => restoreTouches(r);
+      left.append(el("div", { class: "outcome" }, `${rm.length} ${rm.length === 1 ? "tocco tolto" : "tocchi tolti"} `, back));
+    }
+    left.append(rallyExport(r));
+    body.append(left);
+    card.append(body);
+    C.append(card);
+  }
+  renderDiscarded(C);
+  setMap("Battute dall'alto", serves, [[DATA.sides.V, "var(--near)", serves.filter(s => s.color === COL.V).length], [DATA.sides.L, "var(--far)", serves.filter(s => s.color === COL.L).length]]);
+}
+
+// ---------- vista per fondamentale
+function renderFund(C, fk) {
+  const spec0 = SPEC[fk];
+  const spec = Object.assign({}, spec0, { group: f => { const g = spec0.group(f); return g === undefined || g === null ? "–" : g; } });
+  const name = FUND.find(f => f.key === fk).name;
+  let rows = allTouches().filter(x => x.c.label === fk && x.f && (!teamF || x.c.side === teamF) && (playerF === "" || x.c.player === +playerF));
+  // categorie (per la mappa e i filtri rapidi)
+  const cats = {};
+  for (const x of rows) { const g = spec.group(x.f); cats[g] = (cats[g] || 0) + 1; }
+  const catNames = Object.keys(cats).sort();
+  const colorOf = g => PAL[catNames.indexOf(g) % PAL.length];
+  const shown = catF ? rows.filter(x => spec.group(x.f) === catF) : rows;
+  const card = el("div", { class: "card" });
+  const avg = (arr) => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : null;
+  const ok = v => v !== null && v !== undefined;
+  const sp = shown.map(x => x.f.speed_kmh).filter(ok), hm = shown.map(x => x.f.h_max).filter(ok), ds = shown.map(x => x.f.dist_m).filter(ok);
+  card.append(el("div", { class: "kpis" },
+    el("div", {}, el("b", {}, String(shown.length)), el("span", {}, name.toLowerCase())),
+    el("div", {}, el("b", {}, sp.length ? Math.round(avg(sp)) + " km/h" : "–"), el("span", {}, "velocità media")),
+    el("div", {}, el("b", {}, hm.length ? avg(hm).toFixed(1) + " m" : "–"), el("span", {}, "altezza max media")),
+    el("div", {}, el("b", {}, ds.length ? avg(ds).toFixed(1) + " m" : "–"), el("span", {}, "distanza media"))));
+  const chips = el("div", { class: "chips" });
+  const all = el("span", { class: "chip" + (catF ? "" : " on") }, `tutte (${rows.length})`); all.onclick = () => { catF = null; render(); }; chips.append(all);
+  for (const g of catNames) {
+    const ch = el("span", { class: "chip" + (catF === g ? " on" : "") }, el("span", { class: "sw", style: `background:${colorOf(g)}` }), `${g} (${cats[g]})`);
+    ch.onclick = () => { catF = catF === g ? null : g; render(); };
+    chips.append(ch);
+  }
+  card.append(el("div", { class: "muted" }, "Filtra per " + spec.groupName + ":"), chips);
+  const tbl = el("table");
+  const head = el("tr", {}, el("th", {}), el("th", {}, "Tempo"), el("th", {}, MATCH ? "Punteggio" : ""), el("th", {}, "Squadra"), el("th", {}, PL ? "Giocatrice" : "N°"), el("th", {}, "Val."));
+  for (const [h] of spec.cols) head.append(el("th", { class: "num" }, h));
+  head.append(el("th", {}, "Fondamentale"));
+  tbl.append(el("thead", {}, head));
+  const tb = el("tbody");
+  for (const x of shown) {
+    const { r, a, c, f } = x;
+    const tr = el("tr", { "data-t": a.t, "data-k": r.n + "|" + key(r, a), class: corr[key(r, a)] ? "fixed" : "" });
+    tr.onclick = e => { if (!e.target.closest("select, input, button.sync, button.addt")) selectTouch(r, a); };
+    const bar = el("td", { class: "side" }); bar.style.background = COL[c.side];
+    tr.append(bar, el("td", {}, seekBtn(a.t)), el("td", { class: "num", title: "Punteggio all'inizio dello scambio (telecamera – opposto)" }, MATCH ? scoreOf(r) : ""), el("td", {}, sideSelect(r, a, c)), el("td", {}, playerSelect(r, a, c)), el("td", {}, valSelect(r, a, c)));
+    for (const [h, fn] of spec.cols) {
+      const fv = fn(f), td = el("td", { class: "num" }, fv === undefined ? "–" : String(fv));
+      if (spec.group(f) === fn(f)) td.prepend(el("span", { class: "sw", style: `display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:${colorOf(spec.group(f))}` }));
+      tr.append(td);
+    }
+    tr.append(el("td", {}, labelSelect(r, a, c)));
+    tb.append(tr);
+  }
+  tbl.append(tb);
+  card.append(el("div", { class: "scroll" }, tbl));
+  if (!shown.length) card.append(el("div", { class: "help" }, "Nessun tocco di questo tipo con i filtri scelti."));
+  card.append(el("div", { class: "help" }, "Zone: 4-3-2 prima linea (sinistra-centro-destra per chi gioca), 5-6-1 seconda linea. Valutazione: # perfetto/punto · + positivo · ! sufficiente · - negativo · / scarso · = errore. Clic sul tempo per vedere l'azione nel filmato."));
+  C.append(card);
+  setMap((MODE[fk] === "pt" ? name + ": punto del tocco" : name + ": direzione"), shown.filter(x => x.fl).map(x => ({ curve: x.fl.curve, land: x.fl.land, color: colorOf(spec.group(x.f)), pt: MODE[fk] === "pt" })),
+    catNames.filter(g => !catF || g === catF).map(g => [g, colorOf(g), cats[g]]));
+}
+
+// ---------- vista Giocatrici: dare un nome a chi il programma ha riconosciuto
+function renderPlayers(C) {
+  const touches = allTouches();
+  const intro = el("div", { class: "card" },
+    el("b", {}, "Chi è chi"),
+    el("div", { class: "help" }, "Il programma segue le persone in campo e unisce i tratti della stessa giocatrice quando ne è sicuro (stessa posizione dopo una breve perdita, o aspetto quasi identico). " +
+      "Con maglie uguali e numeri non leggibili la stessa giocatrice può comparire in più schede: scrivi nome e numero, e con «unisci a…» riunisci le schede della stessa persona. " +
+      "Nascondi arbitri e persone non in gioco. In alto compaiono le giocatrici con più tocchi."));
+  C.append(intro);
+  const mainP = p => touches.some(x => x.c.player === p.id) || p.seen_s >= 30 || pinfo(p.id).name || pinfo(p.id).num;
+  for (const team of ["rossa", "scura"]) {
+    const all = visiblePlayers().filter(p => p.team === team);
+    const list = showMinor ? all : all.filter(mainP);
+    list.sort((p, q) => touches.filter(x => x.c.player === q.id).length - touches.filter(x => x.c.player === p.id).length || q.seen_s - p.seen_s);
+    if (!list.length) continue;
+    const side = teamOfSide("V") === team ? "V" : "L";
+    const card = el("div", { class: "card" }, el("b", {}, `Maglia ${team} · ${DATA.sides[side]}`));
+    const grid = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px" });
+    for (const p of list) {
+      const mine = touches.filter(x => x.c.player === p.id);
+      const counts = {};
+      for (const x of mine) counts[x.c.label] = (counts[x.c.label] || 0) + 1;
+      const box = el("div", { style: "border:1px solid var(--line);border-radius:9px;padding:8px" });
+      const imgs = el("div", { style: "display:flex;gap:3px;overflow-x:auto;margin-bottom:6px" });
+      for (const t of (p.thumbs || []).slice(0, 4)) imgs.append(el("img", { loading: "lazy", src: thumbSrc(t), style: "height:96px;border-radius:4px" }));
+      const info = pinfo(p.id);
+      const nm = el("input", { class: "sm", style: "width:120px", placeholder: "nome", value: info.name || "" });
+      const nu = el("input", { class: "sm", style: "width:44px", placeholder: "n°", value: info.num || "", inputmode: "numeric" });
+      const savePI = () => { corr["pname:" + p.id] = Object.assign({}, pinfo(p.id), { name: nm.value.trim(), num: nu.value.trim() }); save(); render(); };
+      nm.onchange = savePI; nu.onchange = savePI;
+      const merge = el("select", { title: "È la stessa giocatrice di…" });
+      merge.append(el("option", { value: "" }, "unisci a…"));
+      const fillM = () => { if (merge.options.length > 1) return; for (const q of visiblePlayers()) if (q.id !== p.id) merge.append(el("option", { value: q.id }, pname(q.id))); };
+      merge.addEventListener("mousedown", fillM); merge.addEventListener("focus", fillM);
+      merge.onchange = () => { if (merge.value !== "") { corr["pmerge:" + p.id] = { into: +merge.value }; save(); render(); } };
+      const hide = el("button", { class: "seek", title: "Arbitro, raccattapalle, pubblico…" }, "non gioca");
+      hide.onclick = () => { corr["pname:" + p.id] = Object.assign({}, pinfo(p.id), { hidden: true }); save(); render(); };
+      const merged = (PL.players.filter(q => q.id !== p.id && rootPlayer(q.id) === p.id)).length;
+      box.append(imgs, el("div", { class: "row", style: "display:flex;gap:6px;align-items:center;flex-wrap:wrap" }, el("b", {}, `G${p.id + 1}`), nu, nm),
+        el("div", { class: "muted", style: "margin:5px 0" }, [p.height_m ? `alta circa ${p.height_m.toFixed(2)} m` : null, `in campo ${Math.round(p.seen_s)} s`,
+          merged ? `+${merged} unite` : null].filter(Boolean).join(" · ")),
+        el("div", { class: "muted" }, mine.length ? Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(" · ") : "nessun tocco attribuito"),
+        el("div", { style: "display:flex;gap:6px;margin-top:6px" }, merge, hide));
+      grid.append(box);
+    }
+    card.append(grid);
+    C.append(card);
+  }
+  const minor = visiblePlayers().filter(p => !mainP(p)).length;
+  if (minor) {
+    const b = el("button", { class: "seek" }, showMinor ? "Nascondi quelle viste poco" : `Mostra altre ${minor} (viste poco, senza tocchi)`);
+    b.onclick = () => { showMinor = !showMinor; render(); };
+    C.append(el("div", { class: "card" }, b));
+  }
+  const hidden = PL.players.filter(p => pinfo(p.id).hidden);
+  if (hidden.length) {
+    const b = el("button", { class: "seek" }, `Mostra di nuovo le ${hidden.length} nascoste`);
+    b.onclick = () => { for (const p of hidden) corr["pname:" + p.id] = Object.assign({}, pinfo(p.id), { hidden: false }); save(); render(); };
+    C.append(el("div", { class: "card" }, b));
+  }
+  setMap("Battute dall'alto", [], []);
+}
+
+function render() {
+  buildRallies();
+  SCORES = scoresAtStart();
+  tabs(); updFix(); chrome();
+  const C = document.getElementById("content"), top = C.scrollTop; C.innerHTML = "";
+  if (view === "scambio") { if (mapSel && !findSel()) mapSel = null; studio(); return; }
+  const pf = document.getElementById("playerF");
+  if (PL) {
+    pf.style.display = ""; pf.innerHTML = "";
+    pf.append(el("option", { value: "" }, "Tutte le giocatrici"));
+    for (const p of visiblePlayers()) { const o = el("option", { value: p.id }, pname(p.id)); if (String(p.id) === playerF) o.selected = true; pf.append(o); }
+  }
+  if (view === "scambi") renderRallies(C); else if (view === "giocatrici") renderPlayers(C); else if (view === "dubbi") renderDoubts(C); else renderFund(C, view);
+  if (mapSel && !findSel()) mapSel = null;
+  markSel(); drawMap(); C.scrollTop = top; studio();
+}
+function exportJson() {
+  const touches = allTouches().map(x => ({ rally: x.r.n, punteggio: scoreOf(x.r), punto_a: winnerOf(x.r) ? DATA.sides[winnerOf(x.r)] : "", t: x.a.t, fondamentale: x.c.label, squadra: DATA.sides[x.c.side],
+    numero: x.c.num, giocatrice: pname(x.c.player), valutazione: x.c.val, corretto: !!corr[key(x.r, x.a)], ...(x.f || {}) }));
+  const blob = new Blob([JSON.stringify({ video: DATA.video, modifiche: corr, tocchi: touches }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "analisi_" + DATA.video.replace(/\W+/g, "_") + ".json"; a.click();
+}
+function resetAll() { if (confirm("Annullare tutte le modifiche salvate di questa partita?\n\n(Finché la pagina resta aperta puoi tornare indietro con Annulla.)")) { corr = {}; if (!API) localStorage.removeItem(KEY); persist(); render(); } }
+
+// ============ vista Scambio: scena grande, pannelli sopra, linea del tempo ============
+let curN = null, itab = "tocco", zoom = 1, scene = "video", loop = false;
+const cap = s => s[0].toUpperCase() + s.slice(1), SIDE = { V: "Telecamera", L: "Opposto" }, HEX = { V: "#f0565b", L: "#2fb8a8" };
+const it = (x, d = 1) => x.toFixed(d).replace(".", ","), mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
+const R0 = () => DATA.rallies.find(r => r.members.includes(curN)) || DATA.rallies[0];
+const win = r => [Math.max(0, r.t_start - 2), r.t_end + 1.5];
+const isOut = (a, c) => !live(a, c) || c.label === "(stesso volo)" || a.continuation && c.label === a.label;
+function openRally(r) {
+  curN = r.n; zoom = 1; const a = actionsOf(r).find(a => !isOut(a, cur(r, a))) || actionsOf(r)[0];
+  mapSel = a ? { rn: r.n, k: key(r, a) } : null; v.pause(); v.currentTime = a ? a.t + 0.5 / FPS : r.t_start; studio(); if (window.VT_PICKED) VT_PICKED();
+}
+function firstRally() {       // all'apertura: il primo scambio, o quello chiesto nell'indirizzo (?r=12)
+  const n = +new URLSearchParams(location.search).get("r"), r = DATA.rallies.find(x => x.members.includes(n)) || DATA.rallies[0]; if (r) openRally(r);
+}
+function goRally(d) { const i = DATA.rallies.indexOf(R0()) + d; if (DATA.rallies[i]) openRally(DATA.rallies[i]); }
+function pickTouch(r, a) { mapSel = { rn: r.n, k: key(r, a) }; curN = r.n; itab = "tocco"; v.pause(); v.currentTime = a.t + 0.5 / FPS; studio(); if (window.VT_PICKED) VT_PICKED(); }
+function setView(x) { view = x; catF = null; if (x !== "scambio") { mapSel = null; v.style.visibility = ""; } render(); $("content").scrollTop = 0; setScene(x === "scambio" ? scene : "video", x !== "scambio"); }
+function chrome() {            // ciò che sta sempre in vista: linguette, annulla, salvataggio
+  document.body.classList.toggle("wide", view !== "scambio");
+  const on = ["scambio", "scambi", "giocatrici", "dubbi"].includes(view) ? view : "fond";
+  const nd = doubtRallies().length; $("ndq").textContent = nd || "";
+  document.querySelectorAll("#vtabs [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === on));
+  $("undo").disabled = !UNDO.length; $("redo").disabled = !REDO.length;
+  const bad = /NON|non ragg/.test(saveState); $("nfix").textContent = TAB ? TAB.state() : !API ? "Nel browser" : /salvataggio/.test(saveState) ? "Salvo…" : bad ? "Non salvato" : "Salvato"; $("nfix").classList.toggle("bad", bad);
+}
+function studio() { if (!DATA.rallies.length) { $("ib").textContent = "Nessuno scambio trovato."; return; } rallyList(); if (view === "scambio") inspector(); timeline(); }
+function rallyList() {
+  const b = $("rl"), cr = R0(); $("cnt").textContent = DATA.rallies.length; b.innerHTML = "";
+  for (const r of DATA.rallies) {
+    const dots = el("span", { class: "dots" }); let serve = false;
+    for (const a of actionsOf(r)) { const c = cur(r, a); if (c.label === "battuta") serve = true; if (!isOut(a, c) && dots.childNodes.length < 13) dots.append(el("i", { style: `background:${HEX[c.side]}` })); }
+    const w = winnerOf(r), ok = corr["ok:" + r.n], dq = !ok && rallyDoubt(r).score >= DQ_HI;
+    const e = el("button", { class: "r" + (r === cr ? " on" : ""), title: `${SEQ} ${r.members.join("+")}` + (MATCH ? ` · punteggio ${scoreOf(r)}` : "") + (ok ? " · controllato" : "") + (dq ? " · da controllare" : "") + (MATCH && !serve ? " · battuta non vista" : "") },
+      el("b", {}, r.members.join("+")), dots, el("small", { class: dq ? "q" : "" }, (ok ? "✓ " : dq ? "? " : "") + (w && MATCH ? scoreOf(r) : mmss(r.t_start).slice(0, -3))));
+    e.onclick = () => openRally(r); b.append(e);
+    if (r === cr) { const y = e.offsetTop - b.offsetTop; if (y < b.scrollTop || y + e.offsetHeight > b.scrollTop + b.clientHeight) b.scrollTop = y - b.clientHeight / 2; }
+  }
+}
+const kv = (a, b, title) => el("div", { class: "kv", title }, el("span", {}, a), el("b", {}, b));
+function seg(lab, opts, val, fn, n = 3) {
+  const s = el("div", { class: "sg", style: `grid-template-columns:repeat(${n},1fr)` });
+  for (const [k, t, title] of opts) { const b = el("button", { class: k === val ? "on" : "", title, "aria-pressed": k === val }, t); b.onclick = () => fn(k); s.append(b); }
+  return el("div", {}, lab ? el("div", { class: "lb" }, lab) : "", s);
+}
+const act = (t, fn, title, cls = "") => { const b = el("button", { class: "ab " + cls, title }, t); b.onclick = fn; return b; };
+function inspector() {
+  document.querySelectorAll("#itabs button").forEach(b => b.classList.toggle("on", b.dataset.t === itab));
+  const B = $("ib"), r = R0(), y = B.scrollTop; B.innerHTML = "";
+  ({ tocco: inspTouch, azione: inspRally, partita: inspMatch })[itab](B, r); B.scrollTop = y;
+}
+function inspTouch(B, r) {
+  const s = findSel();
+  if (!s) { B.append(el("div", { class: "lb" }, "Scegli un tocco dalla linea del tempo, oppure ferma il video e premi «+ Tocco qui».")); return; }
+  const { a, c } = { a: s.a, c: cur(s.r, s.a) }; r = s.r;
+  const fl = a.added ? null : DATA.flights[a.flight], f = fl && fl.feat[c.side], rows = el("div", {});
+  rows.append(kv("Momento", mmss(a.t) + (a.synced || a.added ? " · a mano" : "")));
+  if (f && SPEC[c.label]) for (const [h, fn] of SPEC[c.label].cols) { const x = fn(f); if (h !== "Velocità") rows.append(kv(h, x === undefined || x === null ? "–" : String(x).replace(/(\d)\.(\d)/, "$1,$2"))); }
+  if (["battuta", "attacco"].includes(c.label)) rows.append(kv("Velocità", f && f.speed_kmh != null ? kmh(f.speed_kmh) : "non misurata", "Media a cronometro, dai piedi di chi tocca a chi tocca dopo"));
+  const fs = seg("Fondamentale", FUND.map(x => [x.key, x.key === "palla free" ? "Free" : cap(x.key)]), c.label, k => setCorr(r, a, { label: k }));
+  const more = el("select", { class: "fs", title: "Altre etichette: tocco di passaggio, rimbalzo, fuori gioco…" }, el("option", { value: "" }, "Altro…"));
+  for (const L of LABELS) if (!isFund(L)) { const o = el("option", { value: L }, cap(L)); if (L === c.label) o.selected = true; more.append(o); }
+  more.onchange = () => more.value && setCorr(r, a, { label: more.value });
+  fs.lastChild.append(more);
+  const dq = doubtsOf(r, a);
+  B.append(el("h2", {}, `${cap(c.label)} · ${SIDE[c.side].toLowerCase()}`));
+  if (dq.length) B.append(el("div", { class: "doubt" }, el("b", {}, "Da controllare"), ...dq.map(d => el("div", {}, d[0])),
+    act("È giusto così", () => setCorr(r, a, { confirmed: true }), "Il tocco è corretto: diventa un esempio per il programma")));
+  B.append(rows, fs, seg("Squadra", [["V", "Telecamera"], ["L", "Opposto"]], c.side, k => setCorr(r, a, { side: k }), 2));
+  if (live(a, c)) {
+    const p = PL && c.player !== "" && c.player !== null && PL.players.find(x => x.id === c.player), ps = playerSelect(r, a, c); ps.classList.add("fs");
+    B.append(el("div", {}, el("div", { class: "lb" }, "Giocatrice"), el("div", { class: "pl1" }, p && (p.thumbs || [])[0] ? el("img", { src: thumbSrc(p.thumbs[0]), alt: "" }) : "", ps)),
+      seg("Valutazione", [["#", "#", "Perfetto / punto"], ["+", "+", "Positivo"], ["!", "!", "Sufficiente"], ["-", "−", "Negativo"], ["/", "/", "Scarso"], ["=", "=", "Errore"]], c.val, k => setCorr(r, a, { val: k === c.val ? "" : k }), 6));
+  }
+  B.append(el("div", { class: "row2" }, act("Sposta al video", () => syncTouch(r, a), "Mette il tocco al fotogramma che si vede ora nel video"), act("Togli tocco", () => removeTouch(r, a), "Non è un tocco vero o è doppio: si può rimettere dalla scheda Scambio")));
+  if (a.synced) B.append(act(`Torna al tempo del programma (${mmss(a.t_auto)})`, () => unsyncTouch(r, a)));
+}
+function inspRally(B, r) {
+  const A = actionsOf(r), n = A.filter(a => !isOut(a, cur(r, a))).length, serve = A.some(a => cur(r, a).label === "battuta"), i = DATA.rallies.indexOf(r);
+  B.append(el("h2", {}, `${SEQ} ${r.members.join("+")}`), el("div", {}, kv("Inizio", mmss(r.t_start)), kv("Durata", it(r.t_end - r.t_start) + " s"), kv("Tocchi", n), MATCH ? kv("Battuta", serve ? "vista" : "non vista") : ""));
+  if (MATCH) {
+    const w = winnerOf(r);
+    B.append(el("div", { class: "kv" }, el("span", { title: "Telecamera – opposto. Si calcola dai punti: scrivilo solo per correggerlo" }, "Punteggio all'inizio"), scoreInput(r)),
+      seg("Punto a", [["V", "Telecamera"], ["L", "Opposto"]], w, k => setWinner(r, k === w ? "" : k), 2));
+    if (!w && r.outcome && r.outcome.winner) B.append(el("div", { class: "lb", title: r.outcome.how }, `Stima del programma: ${SIDE[r.outcome.winner].toLowerCase()}`));
+  }
+  const rd = rallyDoubt(r);
+  if (rd.items.length) B.append(el("div", { class: "doubt" }, el("b", {}, `Da controllare · ${level(rd.score)[1]}`), ...rd.items.slice(0, 5).map(d => el("div", {}, `${mmss(d.a.t).slice(0, -1)} ${cap(cur(r, d.a).label)}: ${d.why}`))));
+  if (KEEP) { const ok = !!corr["ok:" + r.n]; B.append(act(ok ? "✓ Controllato" : "Segna come controllato", () => setChecked(r, !ok), "Quando hai sistemato tutti i tocchi: resterà così anche rianalizzando, e diventa un esempio da cui il programma impara", ok ? "on" : "")); }
+  if (KEEP && doubtRallies().some(x => x.r !== r)) B.append(act("Prossimo da controllare →", () => nextDoubt(r), "Lo scambio più dubbio tra quelli non ancora controllati"));
+  const rm = removedOf(r); if (rm.length) B.append(act(`Rimetti ${rm.length} ${rm.length === 1 ? "tocco tolto" : "tocchi tolti"}`, () => restoreTouches(r)));
+  if (i > 0) B.append(act("Unisci allo scambio prima", () => { const p = DATA.rallies[i - 1].n; joinRally(r); curN = p; studio(); }, "Il programma ha spezzato in due un'azione unica"));
+  if (r.members.length > 1) B.append(act("Separa i pezzi uniti", () => splitRally(r)));
+  if (r.recovered) B.append(act("Non è un'azione", () => setKeep(r.t_start, false), "Rimetti questo pezzo tra quelli scartati"));
+  if (FEAT.includes("studio")) B.append(act("Apri nello Studio 3D", () => location.href = `/studio?m=${APP_ID}&r=${r.n}`));
+  if (!TAB) B.append(rallyExport(r));
+}
+let clipOpen = false;
+function inspMatch(B) {
+  const T = allTouches(), max = Math.max(1, ...FUND.map(f => T.filter(x => x.c.label === f.key).length)), g = el("div", { class: "hbs" });
+  for (const f of FUND) {
+    const n = s => T.filter(x => x.c.label === f.key && x.c.side === s).length, a = n("V"), b = n("L");
+    const e = el("button", { class: "hb", title: `Vedi tutte: ${f.name.toLowerCase()}` }, el("span", {}, f.name), el("span", { class: "b" }, el("i", { style: `background:${HEX.V};width:${a / max * 100}%` }), el("i", { style: `background:${HEX.L};width:${b / max * 100}%` })), el("span", {}, a), el("span", {}, b));
+    e.onclick = () => setView(f.key); g.append(e);
+  }
+  const sp = T.filter(x => x.c.label === "battuta" && x.f && x.f.speed_kmh != null).map(x => x.f.speed_kmh);
+  B.append(el("h2", {}, MATCH ? "Tutta la partita" : "Tutto il video"), el("div", { class: "kv" }, el("span", { style: `color:${HEX.V}` }, "● Telecamera"), el("span", { style: `color:${HEX.L}` }, "● Opposto")), g,
+    kv("Velocità media battuta", sp.length ? Math.round(sp.reduce((a, b) => a + b, 0) / sp.length) + " km/h" : "–"));
+  if (MATCH) {
+    const s0 = el("input", { class: "sm score", placeholder: "0-0", value: (corr["set0"] || {}).score || "" }); s0.onchange = () => { const s = s0.value.trim(); if (s) corr["set0"] = { score: s }; else delete corr["set0"]; save(); render(); };
+    B.append(el("div", {}, el("div", { class: "kv" }, el("span", {}, "Punteggio a inizio video"), s0), kv("Punteggio alla fine", SCORES.final.join("-")), kv("Punti indicati", `${DATA.rallies.filter(r => winnerOf(r)).length} su ${DATA.rallies.length}`)));
+  }
+  const D = (DATA.discarded || []).length; if (D) B.append(act(`Pezzi scartati (${D})`, () => { setView("scambi"); const d = document.querySelector(".discard"); d.open = true; d.scrollIntoView(); }, "Palla in movimento non contata: se uno è un'azione vera lo puoi recuperare"));
+  if (API) B.append(act("Esporta un pezzo di filmato", () => { clipOpen = !clipOpen; const r = rallyAt(v.currentTime || 0) || R0(); if (!EXP.video) EXP.video = { a: r.t_start, b: r.t_end, src: "annotato", speed: 1, name: "Clip " + mmss(r.t_start).slice(0, -3).replace(":", "m") + "s" }; inspector(); }, "Scegli tu inizio e fine", clipOpen ? "on" : ""));
+  if (clipOpen && EXP.video) B.append(exportPanel("video", {}));
+  if (TAB) TAB.panel(B);
+  if (API) {
+    const send = act("Manda all'iPad", async () => {
+      send.disabled = true; send.textContent = "Preparo il file…";
+      try { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await push(); } const j = await (await fetch(`/api/matches/${APP_ID}/tablet`, { method: "POST" })).json(); if (j.error) throw new Error(j.error); toast(j.icloud ? `In iCloud Drive, cartella «Volley Tracker» (${it(j.mb)} MB)` : `Nella cartella Download (${it(j.mb)} MB)`); }
+      catch (e) { alert("File non creato: " + e.message); }
+      send.disabled = false; send.textContent = "Manda all'iPad";
+    }, "Crea il file dell'analisi: sull'iPad lo apri e ci colleghi il video");
+    const take = act("Riprendi file…", async () => {
+      const j = await (await fetch("/api/tablet/import", { method: "POST", body: "{}" })).json(); if (j.cancelled) return;
+      if (j.error) alert("Non ripreso: " + j.error); else toast(j.n ? `${j.n} modifiche riprese` + (j.match !== APP_ID ? " (di un'altra partita)" : "") : "Nessuna modifica nuova nel file"); rev = rev || "-"; pull();
+    }, "Serve solo per i file arrivati con AirDrop: quelli in iCloud Drive si riprendono da soli");
+    B.append(el("div", { class: "row2" }, send, take));
+    if (IPAD) B.append(el("div", { class: "lb" }, `Dall'iPad ${new Date(IPAD.when * 1000).toLocaleString("it", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}: ` + (IPAD.error ? "non ripreso, " + IPAD.error : IPAD.n ? `${IPAD.n} modifiche` : "nessuna modifica nuova")));
+  }
+  B.append(act("Esporta i dati (JSON)", exportJson), act("Annulla tutte le modifiche", resetAll, $("nfix").title), el("div", { class: "lb" }, $("nfix").title));
+}
+function timeline() {
+  const r = R0(), [a0, b0] = win(r), I = $("in"), W = Math.floor($("sc").clientWidth * zoom), px = W / (b0 - a0), X = t => (t - a0) * px;
+  I.style.width = W + "px"; I.innerHTML = ""; if (TAB) I.style.touchAction = zoom > 1 ? "pan-x" : "";   // ingrandita: col dito si scorre
+  const st = [.5, 1, 2, 5, 10, 30].find(s => s * px > 56) || 60;
+  for (let s = 0; s < b0 - a0; s += st) I.append(el("div", { class: "tk", style: `left:${s * px}px` }, mmss(a0 + s).slice(0, st < 1 ? -1 : -3)));
+  for (const y of [26, 68, 110]) I.append(el("div", { class: "lane", style: `top:${y}px` }));
+  const A = actionsOf(r), main = A.filter(a => !isOut(a, cur(r, a)));
+  for (const a of A) {
+    const c = cur(r, a), out = isOut(a, c), nx = out ? A[A.indexOf(a) + 1] : main[main.indexOf(a) + 1], e = Math.min(nx ? nx.t : 1e9, a.t + (out ? .9 : nx ? 1e9 : 1.2));
+    const sel = mapSel && mapSel.rn === r.n && mapSel.k === key(r, a), name = out ? ({ "(stesso volo)": "stesso volo", "palla a terra / rimbalzo": "a terra", "preparazione battuta": "preparazione" })[c.label] || c.label : cap(c.label === "palla free" ? "free ball" : c.label);
+    const dq = doubtsOf(r, a);
+    const b = el("button", { class: `cl ${out ? "O" : c.side}${sel ? " on" : ""}${dq.length ? " dq" : ""}`, title: `${cap(c.label)} · ${SIDE[c.side].toLowerCase()} · ${mmss(a.t)}` + (corr[key(r, a)] ? " · corretto a mano" : "") + dq.map(d => "\n? " + d[0]).join(""), style: `left:${X(a.t)}px;width:${Math.max(14, (e - a.t) * px - 3)}px;top:${out ? 115 : c.side === "V" ? 31 : 73}px` }, name + (c.val ? " " + c.val : ""));
+    b.onclick = () => pickTouch(r, a); I.append(b);
+  }
+  I.append(el("div", { id: "ph" }));
+}
+const seekTo = e => { const [a, b] = win(R0()), q = $("in").getBoundingClientRect(); v.pause(); v.currentTime = Math.max(0, a + Math.min(1, Math.max(0, (e.clientX - q.left) / q.width)) * (b - a)); };
+let scrub = false;
+$("in").onpointerdown = e => { if (e.target.closest(".cl")) return; scrub = true; $("in").setPointerCapture(e.pointerId); seekTo(e); };
+$("in").onpointermove = e => scrub && seekTo(e); $("in").onpointerup = $("in").onpointercancel = () => scrub = false;
+$("prevR").onclick = () => goRally(-1); $("nextR").onclick = () => goRally(1); $("undo").onclick = () => history_(UNDO, REDO); $("redo").onclick = () => history_(REDO, UNDO);
+const zoomTo = z => { zoom = Math.min(8, Math.max(1, z)); timeline(); const [a, b] = win(R0()); $("sc").scrollLeft = (v.currentTime - a) / (b - a) * $("in").clientWidth - $("sc").clientWidth / 2; };
+$("zi").onclick = () => zoomTo(zoom * 1.5); $("zo").onclick = () => zoomTo(zoom / 1.5); $("zf").onclick = () => zoomTo(1);
+$("pan").onclick = () => $("pan").classList.toggle("on", !document.body.classList.toggle("nopan"));
+$("loop").onclick = () => { loop = !loop; $("loop").classList.toggle("on", loop); };
+document.querySelectorAll("#itabs button").forEach(b => b.onclick = () => { itab = b.dataset.t; inspector(); });
+document.querySelectorAll("#vtabs [data-view]").forEach(b => b.onclick = () => setView(b.dataset.view === "fond" ? "battuta" : b.dataset.view));
+addEventListener("resize", () => DATA.rallies.length && timeline());
+let FEAT = []; if (APP_ID) try { sessionStorage.setItem("vt-mid", decodeURIComponent(APP_ID)); } catch (e) {}
+$("mname").textContent = DATA.video.replace(/#/g, " "); $("mname").title = DATA.video; document.querySelector("[data-view=scambio]").textContent = SEQ; $("rtitle").textContent = cap(SEQS); document.querySelector("#itabs [data-t=azione]").textContent = SEQ;
+if (!MATCH) document.querySelector("#itabs [data-t=partita]").textContent = "Video"; if (!PL) document.querySelector("[data-view=giocatrici]").remove();
+if (APP_ID) fetch("/api/features").then(r => r.ok ? r.json() : []).then(f => { FEAT = f;
+  if (f.includes("studio")) document.documentElement.classList.add("has-studio");
+  for (const [id, need, url] of [["toSets", "alzate", "/alzate/" + APP_ID], ["to3d", "studio", "/studio"], ["toDraw", null, "/viewer/" + APP_ID]]) if (!need || f.includes(need)) { $(id).hidden = false; $(id).href = url; }
+  if (view === "scambio") inspector(); }).catch(() => {});
+
+// ---------- scena: video o campo in 3D con le traiettorie dello scambio
+let yaw = -2.2, pit = .42, dist = 21, od = null; const cv = $("court"), g = cv.getContext("2d");
+function setScene(x, keep) {
+  if (!keep) scene = x; cv.hidden = x === "video"; v.style.visibility = x === "video" ? "" : "hidden";
+  document.querySelectorAll("#views [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === x));
+  if (x !== "video") [yaw, pit, dist] = { pan: [-2.2, .42, 21], top: [-Math.PI, 1.5, 31], side: [-Math.PI / 2, .12, 21] }[x];
+}
+document.querySelectorAll("#views [data-v]").forEach(b => b.onclick = () => setScene(b.dataset.v, view !== "scambio"));
+cv.onpointerdown = e => { od = [e.clientX, e.clientY, yaw, pit]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => od = null;
+cv.onpointermove = e => { if (od) { yaw = od[2] + (e.clientX - od[0]) * .006; pit = Math.max(.05, Math.min(1.5, od[3] + (e.clientY - od[1]) * .005)); } };
+cv.onwheel = e => { e.preventDefault(); dist = Math.max(9, Math.min(45, dist * (1 + e.deltaY * .001))); };
+function court3d(t) {
+  const d = devicePixelRatio, W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a2740"); bg.addColorStop(1, "#0c1220"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pit), cp = Math.cos(pit), f = Math.min(H * 1.25, W * .95);
+  const P = (x, y, z) => { x -= 4.5; y -= 9; z -= .8; const a = x * cy - y * sy, b = x * sy + y * cy, q = Math.max(1, dist - (b * cp + z * sp)); return [W / 2 + a * f / q, H / 2 - (z * cp - b * sp) * f / q, f / q]; };
+  const path = p => { g.beginPath(); p.forEach((q, i) => { const s = P(q[0], q[1], q[2]); i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); }); };
+  const poly = (p, c) => { path(p); g.closePath(); g.fillStyle = c; g.fill(); }, ln = (p, c, w) => { path(p); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = "round"; g.stroke(); };
+  poly([[-4, -5, 0], [13, -5, 0], [13, 23, 0], [-4, 23, 0]], "#1d4f5c"); poly([[0, 0, 0], [9, 0, 0], [9, 18, 0], [0, 18, 0]], "#c9733f"); poly([[0, 6, 0], [9, 6, 0], [9, 12, 0], [0, 12, 0]], "#b5602f");
+  for (const y of [0, 6, 9, 12, 18]) ln([[0, y, 0], [9, y, 0]], "#fff", 2); for (const x of [0, 9]) ln([[x, 0, 0], [x, 18, 0]], "#fff", 2);
+  const r = R0(), A = actionsOf(r), s = findSel(), sf = s && !s.a.added ? s.a.flight : null;
+  for (const a of A) {
+    const c = cur(r, a), q = ((PL && PL.touches[key(r, a)]) || {}).pos; if (isOut(a, c) || !q || Math.abs(a.t - t) > 1.2) continue;
+    const o = P(q[0], q[1], 0), k = o[2] * .42; g.globalAlpha = 1 - Math.abs(a.t - t) / 1.4; g.beginPath(); g.ellipse(o[0], o[1], k, k * Math.max(.25, sp), 0, 0, 7); g.fillStyle = HEX[c.side]; g.fill();
+    g.globalAlpha = 1; g.fillStyle = "#fff"; g.font = "600 12px system-ui"; g.textAlign = "center"; const i = pinfo(c.player); g.fillText(cap(c.label) + (i.name || i.num ? " · " + pname(c.player) : ""), o[0], o[1] - k - 6);
+  }
+  const F = A.filter(a => !a.added && live(a, cur(r, a)) && DATA.flights[a.flight] && DATA.flights[a.flight].c3).map(a => [a.flight, DATA.flights[a.flight]]);
+  for (const [i, x] of F) { const on = t >= x.t0 && t <= x.t0 + x.dur; ln(x.c3, on || i === sf ? "#ffc23d" : t > x.t0 ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.16)", on || i === sf ? 3.5 : 1.6); }
+  g.globalAlpha = .8; for (let z = 1.24; z <= 2.25; z += .2) ln([[0, 9, z], [9, 9, z]], z > 2.2 ? "#fff" : "rgba(255,255,255,.35)", z > 2.2 ? 3 : 1); for (let x = 0; x <= 9; x += .5) ln([[x, 9, 1.24], [x, 9, 2.24]], "rgba(255,255,255,.25)", 1);
+  ln([[-.5, 9, 0], [-.5, 9, 2.4]], "#dfe5f0", 4); ln([[9.5, 9, 0], [9.5, 9, 2.4]], "#dfe5f0", 4); g.globalAlpha = 1;
+  for (const [, x] of F) if (t >= x.t0 && t <= x.t0 + x.dur) {
+    const p = x.c3[Math.min(x.c3.length - 1, Math.round((t - x.t0) / x.dt))], q = P(...p), o = P(p[0], p[1], 0);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(o[0], o[1], o[2] * .14, o[2] * .07, 0, 0, 7); g.fill(); g.beginPath(); g.arc(q[0], q[1], Math.max(5, q[2] * .13), 0, 7); g.fillStyle = "#ffc23d"; g.fill(); break;
+  }
+}
+function tick() {
+  requestAnimationFrame(tick); if (!DATA.rallies.length || !DATA.rallies[0].members) return;
+  let r = R0(), t = v.currentTime || 0, [a, b] = win(r);
+  if (loop && !v.paused && previewStop === null && t > b) v.currentTime = a;
+  else if (!v.paused && (t < a || t > r.t_end + .5)) { const n = rallyAt(t); if (n && n !== r) { curN = n.n; if (view === "scambio") mapSel = null; studio(); r = n; [a, b] = win(r); } }
+  const p = $("ph"), w = $("in").clientWidth; if (p) p.style.transform = `translateX(${Math.max(0, Math.min(w - 2, (t - a) / (b - a) * w))}px)`;
+  const s = `${it(t - r.t_start, 2)} / ${it(r.t_end - r.t_start)} s`; if ($("clock").textContent !== s) $("clock").textContent = s;
+  if (!cv.hidden) court3d(t);
+}
+requestAnimationFrame(tick);
+v.addEventListener("timeupdate", () => {
+  const t = v.currentTime; let best = null;
+  document.querySelectorAll("tr[data-t]").forEach(tr => { tr.classList.remove("now"); const tt = +tr.dataset.t; if (tt <= t + 0.1 && (!best || tt > +best.dataset.t)) best = tr; });
+  if (best && t - +best.dataset.t < 2.5) best.classList.add("now");
+  if (view !== "scambio" && view === "scambi" && !mapSel && rallyAt(t) !== mapRally) drawMap();
+});
+applyLayout();
+if (API) {
+  fetch(API).then(r => r.json()).then(j => { corr = j || {}; synced = last = JSON.stringify(corr); setInterval(() => pull().catch(() => {}), 8000); addEventListener("focus", () => pull().catch(() => {})); pull().catch(() => {}); saveState = "salvate nella partita"; render(); firstRally(); }).catch(() => { saveState = "app non raggiungibile"; render(); });
+} else { last = JSON.stringify(corr); render(); firstRally(); }
+
+</script>
+<script src="db.js"></script>
+<script src="tablet.js"></script>
+</body>
+</html>
