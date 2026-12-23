@@ -24,7 +24,7 @@
     save(corr, keys) { const t = Date.now(); for (const k of keys) w.times[k] = w.mine[k] = t; w.corr = corr; if (keys.length) store(); },
     state: () => saveErr ? "NON salvato" : n() ? `${n()} da mandare` : "Salvato",
     panel(B) {
-      const c = E("div", { className: "tcard" }, E("b", {}, "Su questo iPad"), E("div", { className: "lb" }, n() ? `${n()} ${n() === 1 ? "modifica" : "modifiche"} da portare sul Mac.` : w.last ? "Tutte le modifiche sono state salvate per il Mac." : "Ancora nessuna modifica."), btn("Salva per il Mac", send, "ab main"), btn(file ? "Video e allineamento" : "Collega video", () => file ? alignPanel() : pick()));
+      const c = E("div", { className: "tcard" }, E("b", {}, "Su questo iPad"), E("div", { className: "lb" }, n() ? `${n()} ${n() === 1 ? "modifica" : "modifiche"} da portare sul Mac.` : w.last ? "Nessuna modifica nuova dopo l'ultimo file per il Mac." : "Ancora nessuna modifica."), btn("Salva per il Mac", send, "ab main"), btn(file ? "Video e allineamento" : "Collega video", () => file ? alignPanel() : pick()));
       B.append(c);
     },
   };
@@ -39,7 +39,7 @@
     }
     if (!done) { const a = E("a", { href: URL.createObjectURL(f), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
     w.sent = w.last = at; await store(); render();
-    toast("File pronto. Se è in iCloud Drive, cartella «Volley Tracker», il Mac lo riprende da solo");
+    toast("File pronto. Se lo hai messo in pCloud, cartella «Volley Tracker», il Mac lo riprende da solo");
   }
 
   // ---------- video

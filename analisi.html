@@ -1264,14 +1264,14 @@ function inspMatch(B) {
   if (API) {
     const send = act("Manda all'iPad", async () => {
       send.disabled = true; send.textContent = "Preparo il file…";
-      try { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await push(); } const j = await (await fetch(`/api/matches/${APP_ID}/tablet`, { method: "POST" })).json(); if (j.error) throw new Error(j.error); toast(j.icloud ? `In iCloud Drive, cartella «Volley Tracker» (${it(j.mb)} MB)` : `Nella cartella Download (${it(j.mb)} MB)`); }
+      try { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await push(); } const j = await (await fetch(`/api/matches/${APP_ID}/tablet`, { method: "POST" })).json(); if (j.error) throw new Error(j.error); toast(j.service ? `In ${j.service}, cartella «Volley Tracker» (${it(j.mb)} MB)` : `Nella cartella Download (${it(j.mb)} MB)`); }
       catch (e) { alert("File non creato: " + e.message); }
       send.disabled = false; send.textContent = "Manda all'iPad";
     }, "Crea il file dell'analisi: sull'iPad lo apri e ci colleghi il video");
     const take = act("Riprendi file…", async () => {
       const j = await (await fetch("/api/tablet/import", { method: "POST", body: "{}" })).json(); if (j.cancelled) return;
       if (j.error) alert("Non ripreso: " + j.error); else toast(j.n ? `${j.n} modifiche riprese` + (j.match !== APP_ID ? " (di un'altra partita)" : "") : "Nessuna modifica nuova nel file"); rev = rev || "-"; pull();
-    }, "Serve solo per i file arrivati con AirDrop: quelli in iCloud Drive si riprendono da soli");
+    }, "Serve solo per i file arrivati con AirDrop: quelli nella cartella «Volley Tracker» di pCloud si riprendono da soli");
     B.append(el("div", { class: "row2" }, send, take));
     if (IPAD) B.append(el("div", { class: "lb" }, `Dall'iPad ${new Date(IPAD.when * 1000).toLocaleString("it", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}: ` + (IPAD.error ? "non ripreso, " + IPAD.error : IPAD.n ? `${IPAD.n} modifiche` : "nessuna modifica nuova")));
   }

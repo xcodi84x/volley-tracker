@@ -34,7 +34,7 @@
   <div class="card" id="msg" role="status" hidden></div>
   <div class="card" id="install" hidden><b>Mettila nella schermata Home</b><div class="muted">In Safari tocca Condividi, poi «Aggiungi alla schermata Home». Aprila sempre da lì: funziona anche senza internet e le analisi restano salvate. Quelle aperte qui in Safari non si vedono nell'app della schermata Home.</div></div>
   <div id="list"></div>
-  <div class="card" id="how"><b>Come si usa</b><ol><li>Sul Mac apri il report della partita, scheda «Partita», e premi «Manda all'iPad».</li><li>Qui premi «Apri analisi» e scegli il file in iCloud Drive, cartella «Volley Tracker».</li><li>Collega il video della partita dall'app File. Il video resta dov'è.</li><li>Quando hai finito premi «Salva per il Mac» e metti il file nella stessa cartella.</li></ol></div>
+  <div class="card" id="how"><b>Come si usa</b><ol><li>Sul Mac apri il report della partita, scheda «Partita», e premi «Manda all'iPad».</li><li>Qui premi «Apri analisi» e scegli il file in pCloud, cartella «Volley Tracker».</li><li>Collega il video della partita dall'app File. Il video resta dov'è.</li><li>Quando hai finito premi «Salva per il Mac» e metti il file nella stessa cartella.</li></ol></div>
   <div class="muted" style="font-size:14px">Analisi e video restano su questo dispositivo: da questa pagina non viene inviato niente.</div>
 </main>
 <script src="db.js"></script>
@@ -48,7 +48,7 @@ async function list() {
     const n = VTDB.unsent(w), go = E("button", { className: "main" }, "Apri"), rm = E("button", {}, "Togli");
     go.onclick = () => location.href = "analisi.html?id=" + encodeURIComponent(w.match);
     rm.onclick = async () => { if (confirm(`Togliere «${w.name.replace(/#/g, " ")}» da questo dispositivo?` + (n ? `\n\nATTENZIONE: ${n} modifiche non sono ancora state salvate per il Mac e andranno perse.` : "\n\nSul Mac resta tutto."))) { await VTDB.remove(w.match); list(); } };
-    L.append(E("div", { className: "card m" }, E("div", {}, E("b", {}, w.name.replace(/#/g, " ")), E("small", {}, "File del " + day(w.made)), E("small", { className: n ? "un" : "" }, n ? `${n} ${n === 1 ? "modifica" : "modifiche"} da salvare per il Mac` : w.last ? "Tutto salvato per il Mac" : "Nessuna modifica")), E("div", {}, rm, go)));
+    L.append(E("div", { className: "card m" }, E("div", {}, E("b", {}, w.name.replace(/#/g, " ")), E("small", {}, "File del " + day(w.made)), E("small", { className: n ? "un" : "" }, n ? `${n} ${n === 1 ? "modifica" : "modifiche"} da salvare per il Mac` : w.last ? "Ultimo file per il Mac: " + day(w.last) : "Nessuna modifica")), E("div", {}, rm, go)));
   }
   $("how").hidden = W.length > 0;
 }
@@ -57,7 +57,7 @@ $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     if (f.size > 2e8 || /^video\//.test(f.type)) throw new Error("questo è un video: prima si apre il file dell'analisi (.json), poi il video si collega da lì");
-    say("Apro il file…"); let B; try { B = JSON.parse(await f.text()); } catch (x) { throw new Error("il file non si legge (se è in iCloud, aspetta che sia scaricato)"); }
+    say("Apro il file…"); let B; try { B = JSON.parse(await f.text()); } catch (x) { throw new Error("il file non si legge (se è in pCloud, aspetta che sia scaricato)"); }
     const { w, kept } = await VTDB.add(B); if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     say(""); if (kept) { say(`Analisi aggiornata. Le ${kept} modifiche fatte qui sono rimaste.`); list(); } else location.href = "analisi.html?id=" + encodeURIComponent(w.match);
   } catch (x) { say("Non aperto: " + x.message + "."); }
