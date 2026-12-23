@@ -9,27 +9,30 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Volley Tracker">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0a0e17">
+<meta name="theme-color" content="#06080b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Volley Tracker</title>
 <style>
-  :root { --bg: #0a0e17; --card: #131a28; --btn: #1b2334; --ink: #eef1f7; --muted: #98a2b5; --line: rgba(255,255,255,.1); --accent: #ffc23d; color-scheme: dark; }
+  :root { --bg: #06080b; --card: #0e1319; --btn: #161c24; --ink: #eef1f7; --muted: #8d98a6; --line: rgba(255,255,255,.1); --accent: #c6ff3d; color-scheme: dark; }
   * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-font-smoothing: antialiased; touch-action: manipulation; }
   main { max-width: 860px; margin: 0 auto; padding: 32px 20px calc(32px + env(safe-area-inset-bottom)); display: grid; gap: 18px; }
   header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } h1 { font-size: 26px; margin: 0; flex: 1; white-space: nowrap; } header svg { width: 40px; height: 40px; }
-  button { font: inherit; font-weight: 600; color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 18px; cursor: pointer; }
-  button.main { background: var(--accent); color: #1a1300; border: 0; } button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  button { font: inherit; font-weight: 600; color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 3px; min-height: 48px; padding: 0 18px; cursor: pointer; }
+  button.main { background: var(--accent); color: #0c1400; border: 0; } button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 18px; }
   .m { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; } .m b { font-size: 17px; overflow-wrap: anywhere; } .m small { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; } .m small.un { color: var(--accent); } .m div:last-child { display: flex; gap: 8px; }
-  .muted { color: var(--muted); } ol { margin: 8px 0 0; padding-left: 22px; } li { margin: 4px 0; } #msg { border-color: rgba(255,194,61,.5); } #list { display: grid; gap: 12px; }
+  .muted { color: var(--muted); } ol { margin: 8px 0 0; padding-left: 22px; } li { margin: 4px 0; } #msg { border-color: rgba(198,255,61,.5); } #list { display: grid; gap: 12px; }
   @media (max-width: 620px) { .m { grid-template-columns: 1fr; } }
+  .card { position: relative; } .m::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 14px; height: 14px; border: solid var(--accent); border-width: 0 1.5px 1.5px 0; opacity: .7; }
+  body { background: linear-gradient(180deg, #0a0e13, var(--bg) 60%); min-height: 100vh; } h1 { font-stretch: 125%; letter-spacing: -.03em; } header svg { color: #aeb8c4; }
+  button.main { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%); }
 </style>
 </head>
 <body>
 <main>
-  <header><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#ffc23d"/><path d="M16 3c4 4 5.500 9 4.500 14M29 16c-5 .5-10-1-14-5M7 26c1.500-5 5-8.500 10-9" stroke="#1a1300" stroke-width="1.600"/></svg><h1>Volley Tracker</h1><button class="main" id="open">Apri analisi</button></header>
+  <header><svg viewBox="0 0 32 32" fill="none" stroke-width="2.6" stroke-linejoin="miter" aria-hidden="true"><path d="M4 25V7h7l3 3v4l-3 3H4M9 17l5.500 8" stroke="currentColor"/><path d="M18 25V7l5.250 8L28.500 7v18" stroke="var(--accent, #c6ff3d)"/></svg><h1>Volley Tracker</h1><button class="main" id="open">Apri analisi</button></header>
   <input type="file" id="file" hidden>
   <div class="card" id="msg" role="status" hidden></div>
   <div class="card" id="install" hidden><b>Mettila nella schermata Home</b><div class="muted">In Safari tocca Condividi, poi «Aggiungi alla schermata Home». Aprila sempre da lì: funziona anche senza internet e le analisi restano salvate. Quelle aperte qui in Safari non si vedono nell'app della schermata Home.</div></div>
